@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>음향 계산기 · 사운드코리아</title>
+<style>
+  :root {
+    --bg: #071936;
+    --bg-grad: radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.20), transparent 42%),
+               radial-gradient(circle at 88% 18%, rgba(139, 92, 246, 0.22), transparent 44%),
+               radial-gradient(circle at 50% 95%, rgba(6, 182, 212, 0.16), transparent 50%),
+               linear-gradient(145deg, #06152D 0%, #093253 52%, #074A60 100%);
+    --surface: rgba(8, 25, 52, 0.72);
+    --surface-sub: rgba(11, 35, 70, 0.78);
+    --rack-face: rgba(7, 22, 46, 0.82);
+    --oled: rgba(4, 12, 27, 0.92);
+    --oled-border: rgba(56, 189, 248, 0.28);
+    --oled-text: #F0F9FF;
+    --oled-cyan: #38BDF8;
+    --oled-amber: #FACC15;
+    --border: rgba(148, 163, 184, 0.20);
+    --border-strong: rgba(56, 189, 248, 0.30);
+    --text: #F8FAFC;
+    --text-sub: #CBD5E1;
+    --text-muted: #94A3B8;
+    --accent: #38BDF8;
+    --accent-strong: #0EA5E9;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --accent-border: rgba(56, 189, 248, 0.42);
+    --ok: #34D399;
+    --ok-soft: rgba(16, 185, 129, 0.15);
+    --warn: #FBBF24;
+    --warn-soft: rgba(245, 158, 11, 0.16);
+    --danger: #FB7185;
+    --danger-soft: rgba(244, 63, 94, 0.16);
+    --shadow: 0 10px 30px rgba(2, 8, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --radius: 14px;
+    --radius-sm: 10px;
+    --nav-h: 64px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    background-image: var(--bg-grad);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.45;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  .mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .app {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 16px 16px calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px);
+  }
+
+  /* Header - 1U Rack Faceplate */
+  .topbar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--rack-face);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .rack-bolts {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    flex-shrink: 0;
+  }
+  .bolt {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #94A3B8, #475569);
+    border: 1px solid rgba(0,0,0,0.35);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.4);
+  }
+  .topbar-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .led-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10B981;
+    box-shadow: 0 0 8px #10B981;
+  }
+  .title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 2px 0 0;
+  }
+  .subtitle {
+    font-size: 11px;
+    color: var(--text-sub);
+    margin: 1px 0 0;
+  }
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 6px;
+    background: var(--oled);
+    border: 1px solid var(--oled-border);
+    font-size: 12px;
+    color: #94A3B8;
+    cursor: pointer;
+  }
+  .pill strong { color: var(--oled-cyan); font-weight: 800; }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--oled);
+    border: 1px solid var(--oled-border);
+    color: var(--oled-amber);
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .badge:hover { border-color: var(--oled-cyan); color: var(--oled-cyan); }
+  .badge.shop {
+    color: var(--oled-cyan);
+    border-color: var(--accent-border);
+  }
+
+  /* Cards & Glassmorphism Stage Panel */
+  .card {
+    background: var(--surface);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .topbar {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  .sk-brand {
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    margin: 2px 0 0;
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+  }
+  .sk-brand .sk-w { color: #FFFFFF; }
+  .sk-brand .sk-k {
+    background: linear-gradient(90deg, #60A5FA 0%, #818CF8 50%, #C084FC 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .badge.shop {
+    background: #FACC15;
+    color: #0F172A;
+    border-color: #FDE047;
+    font-weight: 900;
+  }
+  .badge.shop:hover {
+    background: #FDE047;
+    color: #0F172A;
+  }
+  .bottom-nav {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    background: rgba(6, 20, 44, 0.88);
+  }
+  .hero-card {
+    padding: 16px;
+    margin-bottom: 18px;
+    background: var(--rack-face);
+    border: 1px solid var(--border-strong);
+  }
+  .hero-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .hero-kicker {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .hero-title {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 2px 0 0;
+  }
+  .swap-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--oled-border);
+    background: var(--oled);
+    color: var(--oled-cyan);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .swap-btn:active { transform: scale(0.96); }
+
+  .quick-calc {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--oled);
+    border: 1px solid var(--oled-border);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.65);
+    margin-bottom: 10px;
+  }
+  .quick-input-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 4px;
+  }
+  .quick-input-wrap:focus-within { border-color: var(--oled-cyan); }
+  .quick-input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--oled-text);
+    font-size: 28px;
+    font-weight: 800;
+    padding: 0;
+    outline: none;
+  }
+  .quick-unit {
+    font-size: 13px;
+    font-weight: 700;
+    color: #94A3B8;
+    flex-shrink: 0;
+  }
+  .quick-eq {
+    font-size: 18px;
+    font-weight: 700;
+    color: #475569;
+  }
+  .quick-out-wrap {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 5px;
+    min-width: 0;
+  }
+  .quick-out {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--oled-cyan);
+    text-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
+    letter-spacing: -0.02em;
+    word-break: break-all;
+    text-align: right;
+  }
+  .quick-out-unit {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--oled-amber);
+    flex-shrink: 0;
+  }
+  .meter-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--oled);
+    border: 1px solid var(--oled-border);
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .meter-fill {
+    height: 100%;
+    width: 50%;
+    background: linear-gradient(90deg, #10B981, #22D3EE 65%, #F59E0B);
+    transition: width 0.2s ease;
+  }
+
+  .hero-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .hero-hint {
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+  .btn-primary {
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary:active { opacity: 0.9; transform: scale(0.98); }
+  .btn-secondary {
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+  .btn-danger {
+    border: 1px solid var(--danger);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--danger);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 9px;
+    cursor: pointer;
+  }
+
+  /* Section header */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 4px 2px 10px;
+  }
+  .section-title { font-size: 15px; font-weight: 800; margin: 0; }
+  .section-meta { font-size: 12px; color: var(--text-muted); }
+
+  /* Channel Strip Tool List */
+  .tool-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  @media (min-width: 640px) {
+    .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .tool-tile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    font-family: inherit;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .tool-tile:active { transform: scale(0.985); }
+  .tool-tile:nth-child(2) { border-left-color: #F59E0B; }
+  .tool-tile:nth-child(3) { border-left-color: #10B981; }
+  .tool-tile:nth-child(4) { border-left-color: #8B5CF6; }
+  .tool-tile:nth-child(5) { border-left-color: #EC4899; }
+  .tool-tile:nth-child(6) { border-left-color: #EF4444; }
+  .tool-tile:nth-child(7) { border-left-color: #06B6D4; }
+  .tool-ch {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 4px 7px;
+    border-radius: 5px;
+    background: var(--oled);
+    color: var(--oled-cyan);
+    border: 1px solid var(--oled-border);
+    flex-shrink: 0;
+  }
+  .tool-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .tool-name { font-size: 14px; font-weight: 800; margin: 0; }
+  .tool-desc { font-size: 11px; color: var(--text-sub); margin: 2px 0 0; }
+  .tool-arrow {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* Detail panel */
+  .detail-view { display: none; }
+  .detail-view.visible { display: block; }
+  .home-view.hidden { display: none; }
+
+  .back-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 640px) {
+    .form-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 5px;
+  }
+  .input-box {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-sub);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    outline: none;
+  }
+  .input-box:focus { border-color: var(--accent); }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    padding: 7px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-sub);
+    color: var(--text-sub);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (min-width: 640px) {
+    .result-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .stat-box {
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+  }
+  .stat-box.highlight {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+  }
+  .stat-label { font-size: 11px; font-weight: 700; color: var(--text-sub); margin-bottom: 4px; }
+  .stat-val { font-size: 20px; font-weight: 800; color: var(--text); }
+  .stat-box.highlight .stat-val { color: var(--accent); }
+  .stat-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .alert {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .alert.ok { background: var(--ok-soft); color: var(--ok); }
+  .alert.warn { background: var(--warn-soft); color: var(--warn); }
+  .alert.danger { background: var(--danger-soft); color: var(--danger); }
+
+  table.mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 13px;
+  }
+  table.mini-table th, table.mini-table td {
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+  }
+  table.mini-table th:first-child, table.mini-table td:first-child { text-align: left; }
+  table.mini-table th { font-size: 11px; color: var(--text-sub); font-weight: 700; }
+
+  /* Save bar */
+  .save-bar {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border-strong);
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .save-bar input { flex: 1; min-width: 160px; }
+
+  /* Saved list & Settings */
+  .saved-list { display: flex; flex-direction: column; gap: 10px; }
+  .saved-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 13px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .saved-info h4 { margin: 0 0 3px; font-size: 14px; font-weight: 800; }
+  .saved-info p { margin: 0; font-size: 12px; color: var(--text-sub); }
+  .saved-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: center;
+    z-index: 30;
+  }
+  .bottom-nav-inner {
+    width: 100%;
+    max-width: 920px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+  }
+  .nav-btn.active { color: var(--accent); }
+
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
+    transform: translateX(-50%);
+    background: var(--text);
+    color: var(--surface);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 50;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="rack-bolts"><span class="bolt"></span><span class="bolt"></span></div>
+    <div class="topbar-main">
+      <div>
+        <a href="https://www.sound-korea.co.kr" target="_blank" rel="noopener noreferrer" style="text-decoration:none; color:inherit; display:block;">
+          <div class="brand-kicker"><span class="led-dot"></span> 현장 음향 계산기</div>
+          <h1 class="sk-brand"><span class="sk-w">SOUND</span><span class="sk-k">KOREA</span></h1>
+        </a>
+        <p class="subtitle" style="margin-top:3px;">
+          음향·영상·LED전광판 렌탈·시공·설계·컨설팅 전문기업 · <a href="tel:15333886" style="color:var(--oled-cyan); font-weight:700; text-decoration:none;">📞 1533-3886</a>
+        </p>
+      </div>
+      <div class="topbar-actions">
+        <a class="badge mono" href="https://www.sound-korea.co.kr" target="_blank" rel="noopener noreferrer">sound-korea.co.kr ↗</a>
+        <a class="badge shop" href="https://smartstore.naver.com/soundkoreamall" target="_blank" rel="noopener noreferrer">음향장비 구매하기 ↗</a>
+      </div>
+    </div>
+    <div class="rack-bolts"><span class="bolt"></span><span class="bolt"></span></div>
+  </header>
+
+  <div class="status-row">
+    <button class="pill" id="tempPill" onclick="switchTab('settings')">
+      <span>TEMP</span>
+      <strong class="mono" id="headerTemp">20°C</strong>
+      <span class="mono" id="headerSpeed">(343.4 m/s)</span>
+    </button>
+    <span class="section-meta mono" id="savedCountBadge">SAVED 0</span>
+  </div>
+
+  <!-- TAB 1: CALCULATOR -->
+  <section class="tab-pane active" id="tab-calc">
+    <!-- HOME VIEW -->
+    <div class="home-view" id="homeView">
+      <div class="card hero-card">
+        <div class="hero-head">
+          <div>
+            <div class="hero-kicker">MASTER DELAY</div>
+            <h2 class="hero-title" id="quickModeTitle">간편 딜레이 계산</h2>
+          </div>
+          <button class="swap-btn" onclick="toggleQuickMode()" title="거리(m) ↔ 시간(ms) 전환">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+          </button>
+        </div>
+
+        <div id="quickModeTabs" class="chip-row" style="margin-bottom:10px;">
+          <button class="chip active" id="qmSimpleBtn" onclick="setQuickInputMode('simple')">거리 바로 입력 (m)</button>
+          <button class="chip" id="qmDualBtn" onclick="setQuickInputMode('dual')">메인 · 딜레이 따로 입력</button>
+        </div>
+
+        <div id="quickSimpleRow" style="margin-bottom:10px;">
+          <div class="quick-calc" style="grid-template-columns: 1fr; margin-bottom:8px;">
+            <div class="quick-input-wrap" style="border-bottom:none; padding-bottom:0;">
+              <input id="quickInput" class="quick-input mono" type="number" inputmode="decimal" step="0.1" value="20" oninput="updateQuick()">
+              <span class="quick-unit" id="quickInUnit">m</span>
+            </div>
+          </div>
+          <div id="quickPresets" class="chip-row">
+            <button class="chip" onclick="setQuickDist(5)">5m</button>
+            <button class="chip" onclick="setQuickDist(10)">10m</button>
+            <button class="chip" onclick="setQuickDist(15)">15m</button>
+            <button class="chip" onclick="setQuickDist(20)">20m</button>
+            <button class="chip" onclick="setQuickDist(30)">30m</button>
+          </div>
+        </div>
+
+        <div id="quickDualRow" class="form-grid cols-2" style="display:none; margin-bottom:10px;">
+          <div class="field">
+            <label>메인 스피커 거리 (m)</label>
+            <input id="quickMainDist" class="input-box mono" type="number" inputmode="decimal" step="0.1" value="25" oninput="syncQuickFromDual()">
+          </div>
+          <div class="field">
+            <label>딜레이 스피커 거리 (m)</label>
+            <input id="quickDelayDist" class="input-box mono" type="number" inputmode="decimal" step="0.1" value="5" oninput="syncQuickFromDual()">
+          </div>
+        </div>
+
+        <div class="quick-calc" style="margin-top:0; margin-bottom:10px; grid-template-columns: 1fr;">
+          <div class="quick-out-wrap" style="justify-content: space-between; align-items: baseline;">
+            <span class="stat-label" id="quickRes1Label" style="margin:0; font-size:12px;">딜레이 타임</span>
+            <span class="quick-out mono" id="quickOutput" style="font-size:32px;">58.24 ms</span>
+          </div>
+        </div>
+
+        <div class="meter-track"><div class="meter-fill" id="quickMeterFill" style="width: 40%;"></div></div>
+
+        <div class="hero-foot">
+          <span class="hero-hint mono" id="quickHint">기온 20°C 기준 · 343.4 m/s</span>
+          <button class="btn-primary" onclick="openTool('delay')">상세 셋업 ▸</button>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h3 class="section-title">DSP 채널 모듈</h3>
+        <span class="section-meta mono">8 CHANNELS</span>
+      </div>
+
+      <div class="tool-grid">
+        <button class="tool-tile" onclick="openTool('delay')">
+          <span class="tool-ch mono">CH 01</span>
+          <div class="tool-info">
+            <p class="tool-name">딜레이 설정</p>
+            <p class="tool-desc">메인 · 딜레이 거리 차 · Haas</p>
+          </div>
+          <span class="tool-arrow">▸</span>
+        </button>
+        <button class="tool-tile" onclick="openTool('subtop')">
+          <span class="tool-ch mono">CH 02</span>
+          <div class="tool-info">
+            <p class="tool-name">서브 ↔ 탑 얼라인</p>
+            <p class="tool-desc">우퍼 · 탑 타임 정렬 · 반파장</p>
+          </div>
+          <span class="tool-arrow">▸</span>
+        </button>
+        <button class="tool-tile" onclick="openTool('phase')">
+          <span class="tool-ch mono">CH 03</span>
+          <div class="tool-info">
+            <p class="tool-name">주파수 · 위상</p>
+            <p class="tool-desc">파장 · 주기 · 위상차</p>
+          </div>
+          <span class="tool-arrow">▸</span>
+        </button>
+        <button class="tool-tile" onclick="openTool('spl')">
+          <span class="tool-ch mono">CH 04</span>
+          <div class="tool-info">
+            <p class="tool-name">거리별 음압</p>
+            <p class="tool-desc">감쇠량 · 거리별 SPL 표</p>
+          </div>
+          <span class="tool-arrow">▸</span>
+        </button>
+        <button class="tool-tile" onclick="openTool('level')">
+          <span class="tool-ch mono">CH 05</span>
+          <div class="tool-info">
+            <p class="tool-name">레벨 변환</p>
+            <p class="tool-desc">dBu · dBV · Vrms</p>
+          </div>
+          <span class="tool-arrow">▸</span>
+        </button>
+        <button class="tool-tile" onclick="openTool('impedance')">
+          <span class="tool-ch mono">CH 06</span>
+          <div class="tool-info">
+            <p class="tool-name">스피커 연결</p>
+            <p class="tool-desc">한 통의 Ω × 개수 · 배분</p>
+          </div>
+          <span class="tool-arrow">▸</span>
+        </button>
+        <button class="tool-tile" onclick="openTool('cable')">
+          <span class="tool-ch mono">CH 07</span>
+          <div class="tool-info">
+            <p class="tool-name">케이블 손실</p>
+            <p class="tool-desc">길이 · 굵기 · 감쇠 dB</p>
+          </div>
+          <span class="tool-arrow">▸</span>
+        </button>
+        <button class="tool-tile" onclick="openTool('power')">
+          <span class="tool-ch mono">CH 08</span>
+          <div class="tool-info">
+            <p class="tool-name">전압 · 전류(A)</p>
+            <p class="tool-desc">W 출력 · 허용 전압 · 암페어</p>
+          </div>
+          <span class="tool-arrow">▸</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- DETAIL VIEW -->
+    <div class="detail-view" id="detailView">
+      <div class="back-row">
+        <button class="back-btn" onclick="closeTool()">← 전체 계산기</button>
+        <span class="section-meta mono" id="detailTag">DELAY</span>
+      </div>
+
+      <div class="card" id="toolContent"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: SAVED SITES -->
+  <section class="tab-pane" id="tab-saved">
+    <div class="section-head">
+      <h3 class="section-title">저장된 현장</h3>
+      <span class="section-meta">계산 결과와 입력 조건 보관</span>
+    </div>
+    <div class="saved-list" id="savedList"></div>
+  </section>
+
+  <!-- TAB 3: SETTINGS -->
+  <section class="tab-pane" id="tab-settings">
+    <div class="card">
+      <h3 class="section-title" style="margin-bottom:12px;">현장 기본 설정</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label>기준 기온 (°C) — 실내 기본 20°C / 겨울 야외 5°C / 여름 30°C</label>
+          <input type="number" class="input-box mono" id="setTemp" step="1" value="20" oninput="saveSettings()">
+          <div class="chip-row" style="margin-top:8px;">
+            <button class="chip" onclick="setQuickTemp(5)">겨울 5°C</button>
+            <button class="chip" onclick="setQuickTemp(15)">봄/가을 15°C</button>
+            <button class="chip" onclick="setQuickTemp(20)">실내 20°C</button>
+            <button class="chip" onclick="setQuickTemp(28)">여름 28°C</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>디지털 콘솔 샘플레이트</label>
+          <div class="chip-row" id="srChips">
+            <button class="chip active" onclick="setSampleRate(48000)">48 kHz</button>
+            <button class="chip" onclick="setSampleRate(96000)">96 kHz</button>
+          </div>
+        </div>
+      </div>
+      <div class="alert ok" id="settingsInfo">현재 기준 음속: 343.42 m/s (1ms당 0.343m 이동)</div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="nav-btn active" id="nav-calc" onclick="switchTab('calc')">
+      <span style="font-size:18px;">🧮</span>
+      <span>계산기</span>
+    </button>
+    <button class="nav-btn" id="nav-saved" onclick="switchTab('saved')">
+      <span style="font-size:18px;">🔖</span>
+      <span>현장 저장</span>
+    </button>
+    <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')">
+      <span style="font-size:18px;">⚙️</span>
+      <span>설정</span>
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast">저장되었어요</div>
+
+<script>
+const SETTINGS_KEY = 'sk_audio_settings_v1';
+const SAVE_PREFIX = 'sk_site_';
+
+let state = {
+  tempC: 20,
+  sampleRate: 48000,
+  quickMode: 'm2ms', // 'm2ms' or 'ms2m'
+  activeTool: null,
+  mainDist: 25,
+  subDelayDist: 5,
+  delayDist: 20,
+  delayHaas: 12,
+  subTopDist: 15.0,
+  subBassDist: 16.5,
+  subXoverHz: 90,
+  phaseFreq: 100,
+  phaseMs: 2.5,
+  splRefDb: 98,
+  splRefDist: 1,
+  splTargetDist: 20,
+  levelDbu: 4,
+  impOhms: 8,
+  impCount: 4,
+  impMode: 'parallel',
+  impAmpW: 600,
+  cableLen: 30,
+  cableGauge: 2.5,
+  cableOhms: 8,
+  pwrWatts: 500,
+  pwrCount: 2,
+  pwrType: 'passive', // 'passive' or 'active'
+  pwrMode: '8', // '2','4','8','16','70v','100v'
+  pwrAmpClass: 'D' // 'D' or 'AB'
+};
+
+function speedOfSound(t) {
+  return 331.3 + 0.606 * t;
+}
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (typeof s.tempC === 'number') state.tempC = s.tempC;
+      if (typeof s.sampleRate === 'number') state.sampleRate = s.sampleRate;
+    }
+  } catch (e) {}
+  document.getElementById('setTemp').value = state.tempC;
+  updateHeaderStatus();
+  updateSampleChips();
+}
+
+function saveSettings() {
+  const v = parseFloat(document.getElementById('setTemp').value);
+  state.tempC = isNaN(v) ? 20 : v;
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ tempC: state.tempC, sampleRate: state.sampleRate }));
+  } catch (e) {}
+  updateHeaderStatus();
+  updateQuick();
+  if (state.activeTool) renderTool(state.activeTool);
+}
+
+function setQuickTemp(t) {
+  document.getElementById('setTemp').value = t;
+  saveSettings();
+}
+
+function setSampleRate(sr) {
+  state.sampleRate = sr;
+  updateSampleChips();
+  saveSettings();
+}
+
+function updateSampleChips() {
+  const btns = document.querySelectorAll('#srChips .chip');
+  btns[0].classList.toggle('active', state.sampleRate === 48000);
+  btns[1].classList.toggle('active', state.sampleRate === 96000);
+}
+
+function updateHeaderStatus() {
+  const c = speedOfSound(state.tempC);
+  document.getElementById('headerTemp').textContent = state.tempC + '°C';
+  document.getElementById('headerSpeed').textContent = '(' + c.toFixed(1) + ' m/s)';
+  document.getElementById('settingsInfo').textContent =
+    `현재 기준 음속: ${c.toFixed(2)} m/s (1ms당 ${(c/1000).toFixed(3)}m 이동 · ${state.sampleRate/1000}kHz)`;
+  updateSavedCount();
+}
+
+let quickInputMode = 'simple'; // 'simple' or 'dual'
+
+function setQuickInputMode(mode) {
+  quickInputMode = mode;
+  document.getElementById('qmSimpleBtn').classList.toggle('active', mode === 'simple');
+  document.getElementById('qmDualBtn').classList.toggle('active', mode === 'dual');
+  document.getElementById('quickSimpleRow').style.display = mode === 'simple' ? 'block' : 'none';
+  document.getElementById('quickDualRow').style.display = mode === 'dual' ? 'grid' : 'none';
+  if (mode === 'dual') syncQuickFromDual();
+  else updateQuick();
+}
+
+function setQuickDist(v) {
+  if (state.quickMode !== 'm2ms') toggleQuickMode();
+  document.getElementById('quickInput').value = v;
+  updateQuick();
+}
+
+function syncQuickFromDual() {
+  const m = parseFloat(document.getElementById('quickMainDist').value) || 0;
+  const d = parseFloat(document.getElementById('quickDelayDist').value) || 0;
+  state.mainDist = m;
+  state.subDelayDist = d;
+  const diff = Math.max(0, m - d);
+  state.delayDist = diff;
+  if (state.quickMode === 'm2ms') {
+    document.getElementById('quickInput').value = Number(diff.toFixed(2));
+  } else {
+    const c = speedOfSound(state.tempC);
+    document.getElementById('quickInput').value = ((diff / c) * 1000).toFixed(2);
+  }
+  updateQuick();
+}
+
+function toggleQuickMode() {
+  const curVal = parseFloat(document.getElementById('quickInput').value) || 0;
+  const c = speedOfSound(state.tempC);
+  if (state.quickMode === 'm2ms') {
+    state.quickMode = 'ms2m';
+    setQuickInputMode('simple');
+    document.getElementById('quickModeTabs').style.display = 'none';
+    document.getElementById('quickPresets').style.display = 'none';
+    document.getElementById('quickModeTitle').textContent = '딜레이(ms) → 거리 역산';
+    document.getElementById('quickInUnit').textContent = 'ms';
+    document.getElementById('quickInput').value = ((curVal / c) * 1000).toFixed(2);
+  } else {
+    state.quickMode = 'm2ms';
+    document.getElementById('quickModeTabs').style.display = 'flex';
+    document.getElementById('quickPresets').style.display = 'flex';
+    document.getElementById('quickModeTitle').textContent = '간편 딜레이 계산';
+    document.getElementById('quickInUnit').textContent = 'm';
+    document.getElementById('quickInput').value = ((curVal * c) / 1000).toFixed(2);
+  }
+  updateQuick();
+}
+
+function updateQuick() {
+  const val = parseFloat(document.getElementById('quickInput').value);
+  const c = speedOfSound(state.tempC);
+  if (isNaN(val) || val < 0) {
+    document.getElementById('quickOutput').textContent = '0.00 ms';
+    return;
+  }
+  if (state.quickMode === 'm2ms') {
+    const ms = (val / c) * 1000;
+    state.delayDist = val;
+    document.getElementById('quickRes1Label').textContent = `거리 차 ${val.toFixed(1)}m 딜레이`;
+    document.getElementById('quickOutput').textContent = `${ms.toFixed(2)} ms`;
+    const fill = document.getElementById('quickMeterFill');
+    if (fill) fill.style.width = Math.min(100, Math.max(4, (val / 50) * 100)) + '%';
+    if (quickInputMode === 'dual' && state.mainDist - state.subDelayDist < 0) {
+      document.getElementById('quickHint').textContent = `딜레이(${state.subDelayDist}m)가 메인(${state.mainDist}m)보다 멀어 0ms 권장`;
+    } else {
+      document.getElementById('quickHint').textContent = `기온 ${state.tempC}°C 기준 · ${c.toFixed(1)} m/s`;
+    }
+  } else {
+    const m = (val * c) / 1000;
+    state.delayDist = m;
+    document.getElementById('quickRes1Label').textContent = `${val.toFixed(2)}ms 도달 거리`;
+    document.getElementById('quickOutput').textContent = `${m.toFixed(2)} m`;
+    const fill = document.getElementById('quickMeterFill');
+    if (fill) fill.style.width = Math.min(100, Math.max(4, (m / 50) * 100)) + '%';
+    document.getElementById('quickHint').textContent = `기온 ${state.tempC}°C 기준 · ${c.toFixed(1)} m/s`;
+  }
+}
+
+function switchTab(tab) {
+  ['calc', 'saved', 'settings'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+    document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+  });
+  if (tab === 'saved') renderSavedList();
+}
+
+function openTool(tool) {
+  state.activeTool = tool;
+  document.getElementById('homeView').classList.add('hidden');
+  document.getElementById('detailView').classList.add('visible');
+  const tags = {
+    delay: 'DELAY ALIGNMENT',
+    subtop: 'SUB ↔ TOP ALIGN',
+    phase: 'FREQUENCY · PHASE',
+    spl: 'SPL DISTANCE',
+    level: 'LEVEL CONVERTER',
+    impedance: 'SPEAKER IMPEDANCE',
+    cable: 'CABLE LOSS',
+    power: 'VOLTAGE · AMPERE'
+  };
+  document.getElementById('detailTag').textContent = tags[tool] || '';
+  renderTool(tool);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function closeTool() {
+  state.activeTool = null;
+  document.getElementById('detailView').classList.remove('visible');
+  document.getElementById('homeView').classList.remove('hidden');
+}
+
+function renderTool(tool) {
+  const el = document.getElementById('toolContent');
+  if (tool === 'delay') {
+    el.innerHTML = `
+      <h2 class="hero-title" style="margin-bottom:12px;">딜레이 설정 (청취점 기준 거리 차)</h2>
+      <div class="form-grid cols-2">
+        <div class="field">
+          <label>메인 스피커 거리 (m)</label>
+          <input type="number" class="input-box mono" id="dMainDist" step="0.1" value="${state.mainDist}" oninput="calcDelayFromDual()">
+        </div>
+        <div class="field">
+          <label>딜레이 스피커 거리 (m)</label>
+          <input type="number" class="input-box mono" id="dSubDist" step="0.1" value="${state.subDelayDist}" oninput="calcDelayFromDual()">
+        </div>
+        <div class="field">
+          <label>거리 차이 (메인 − 딜레이, 직접 입력 가능)</label>
+          <input type="number" class="input-box mono" id="dDist" step="0.1" value="${state.delayDist}" oninput="calcDelay()">
+        </div>
+        <div class="field">
+          <label>Haas(선행음) 보정값 (ms)</label>
+          <div class="chip-row" id="haasChips">
+            ${[0, 10, 12, 15, 20].map(v => `<button class="chip ${state.delayHaas===v?'active':''}" onclick="setHaas(${v})">+${v}ms</button>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="result-grid cols-3" id="delayRes"></div>
+      <div class="alert ok" id="delayNote"></div>
+      ${saveBarHtml('delay')}
+    `;
+    calcDelay();
+  } else if (tool === 'subtop') {
+    el.innerHTML = `
+      <h2 class="hero-title" style="margin-bottom:12px;">서브우퍼 ↔ 탑 스피커 딜레이 얼라인</h2>
+      <div class="form-grid cols-2">
+        <div class="field">
+          <label>탑(풀레인지) 스피커 거리 (m)</label>
+          <input type="number" class="input-box mono" id="stTop" step="0.1" value="${state.subTopDist}" oninput="calcSubTop()">
+        </div>
+        <div class="field">
+          <label>서브우퍼 거리 (m)</label>
+          <input type="number" class="input-box mono" id="stSub" step="0.1" value="${state.subBassDist}" oninput="calcSubTop()">
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label>크로스오버 주파수 (Hz) — 위상 · 반파장 기준</label>
+          <input type="number" class="input-box mono" id="stHz" step="5" value="${state.subXoverHz}" oninput="calcSubTop()">
+          <div class="chip-row" style="margin-top:8px;">
+            ${[80, 90, 100, 110, 120].map(f => `<button class="chip ${state.subXoverHz===f?'active':''}" onclick="setSubXover(${f})">${f}Hz</button>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="result-grid cols-3" id="subTopRes"></div>
+      <div class="alert ok" id="subTopNote"></div>
+      ${saveBarHtml('subtop')}
+    `;
+    calcSubTop();
+  } else if (tool === 'phase') {
+    el.innerHTML = `
+      <h2 class="hero-title" style="margin-bottom:12px;">주파수 · 위상</h2>
+      <div class="form-grid cols-2">
+        <div class="field">
+          <label>주파수 (Hz)</label>
+          <input type="number" class="input-box mono" id="pFreq" step="1" value="${state.phaseFreq}" oninput="calcPhase()">
+          <div class="chip-row" style="margin-top:8px;">
+            ${[63, 80, 100, 250, 1000].map(f => `<button class="chip" onclick="setPhaseFreq(${f})">${f}Hz</button>`).join('')}
+          </div>
+        </div>
+        <div class="field">
+          <label>시간 차이 / 딜레이 (ms)</label>
+          <input type="number" class="input-box mono" id="pMs" step="0.1" value="${state.phaseMs}" oninput="calcPhase()">
+        </div>
+      </div>
+      <div class="result-grid cols-3" id="phaseRes"></div>
+      <div class="alert warn" id="phaseNote"></div>
+      ${saveBarHtml('phase')}
+    `;
+    calcPhase();
+  } else if (tool === 'spl') {
+    el.innerHTML = `
+      <h2 class="hero-title" style="margin-bottom:12px;">거리별 음압 (자유음장 감쇠)</h2>
+      <div class="form-grid cols-2">
+        <div class="field">
+          <label>기준 음압 (dB SPL @ ${state.splRefDist}m)</label>
+          <input type="number" class="input-box mono" id="sRefDb" step="0.5" value="${state.splRefDb}" oninput="calcSpl()">
+        </div>
+        <div class="field">
+          <label>목표 청취 거리 (m)</label>
+          <input type="number" class="input-box mono" id="sDist" step="0.5" value="${state.splTargetDist}" oninput="calcSpl()">
+        </div>
+      </div>
+      <div class="result-grid" id="splRes"></div>
+      <table class="mini-table" id="splTable"></table>
+      ${saveBarHtml('spl')}
+    `;
+    calcSpl();
+  } else if (tool === 'level') {
+    el.innerHTML = `
+      <h2 class="hero-title" style="margin-bottom:12px;">오디오 레벨 변환</h2>
+      <div class="form-grid cols-2">
+        <div class="field">
+          <label>dBu 입력 (0 dBu = 0.775 Vrms)</label>
+          <input type="number" class="input-box mono" id="lDbu" step="0.1" value="${state.levelDbu}" oninput="calcLevelFrom('dbu')">
+        </div>
+        <div class="field">
+          <label>Vrms 입력</label>
+          <input type="number" class="input-box mono" id="lVrms" step="0.01" oninput="calcLevelFrom('vrms')">
+        </div>
+      </div>
+      <div class="chip-row" style="margin-bottom:10px;">
+        <button class="chip" onclick="setLevelPreset(4)">프로 기준 +4 dBu</button>
+        <button class="chip" onclick="setLevelPreset(-7.78)">컨슈머 -10 dBV</button>
+        <button class="chip" onclick="setLevelPreset(0)">0 dBu</button>
+        <button class="chip" onclick="setLevelPreset(22)">콘솔 피크 +22 dBu</button>
+      </div>
+      <div class="result-grid cols-3" id="levelRes"></div>
+      ${saveBarHtml('level')}
+    `;
+    calcLevelFrom('dbu');
+  } else if (tool === 'impedance') {
+    el.innerHTML = `
+      <h2 class="hero-title" style="margin-bottom:12px;">스피커 연결 (임피던스 · 출력 배분)</h2>
+      <div class="form-grid cols-2">
+        <div class="field">
+          <label>스피커 1통 임피던스 (Ω)</label>
+          <div class="chip-row">
+            ${[4, 8, 16].map(o => `<button class="chip ${state.impOhms===o?'active':''}" onclick="setImpOhms(${o})">${o} Ω</button>`).join('')}
+          </div>
+        </div>
+        <div class="field">
+          <label>연결 방식</label>
+          <div class="chip-row">
+            <button class="chip ${state.impMode==='parallel'?'active':''}" onclick="setImpMode('parallel')">병렬 연결</button>
+            <button class="chip ${state.impMode==='series'?'active':''}" onclick="setImpMode('series')">직렬 연결</button>
+            <button class="chip ${state.impMode==='series_parallel'?'active':''}" onclick="setImpMode('series_parallel')">직병렬(2직렬×N)</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>스피커 개수 (통)</label>
+          <input type="number" class="input-box mono" id="iCount" min="1" max="32" value="${state.impCount}" oninput="calcImp()">
+        </div>
+        <div class="field">
+          <label>앰프 채널 출력 (W @ 해당 부하)</label>
+          <input type="number" class="input-box mono" id="iAmpW" step="10" value="${state.impAmpW}" oninput="calcImp()">
+        </div>
+      </div>
+      <div class="result-grid cols-3" id="impRes"></div>
+      <div class="alert" id="impAlert"></div>
+      ${saveBarHtml('impedance')}
+    `;
+    calcImp();
+  } else if (tool === 'cable') {
+    el.innerHTML = `
+      <h2 class="hero-title" style="margin-bottom:12px;">스피커 케이블 손실</h2>
+      <div class="form-grid cols-2">
+        <div class="field">
+          <label>케이블 편도 길이 (m)</label>
+          <input type="number" class="input-box mono" id="cLen" step="1" value="${state.cableLen}" oninput="calcCable()">
+        </div>
+        <div class="field">
+          <label>케이블 단면적 (굵기)</label>
+          <div class="chip-row">
+            ${[
+              {v:1.5, l:'1.5mm² (16AWG)'},
+              {v:2.5, l:'2.5mm² (14AWG)'},
+              {v:4.0, l:'4.0mm² (12AWG)'}
+            ].map(g => `<button class="chip ${state.cableGauge===g.v?'active':''}" onclick="setCableGauge(${g.v})">${g.l}</button>`).join('')}
+          </div>
+        </div>
+        <div class="field">
+          <label>스피커 부하 임피던스 (Ω)</label>
+          <div class="chip-row">
+            ${[2, 4, 8].map(o => `<button class="chip ${state.cableOhms===o?'active':''}" onclick="setCableOhms(${o})">${o} Ω</button>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="result-grid cols-3" id="cableRes"></div>
+      <div class="alert" id="cableAlert"></div>
+      ${saveBarHtml('cable')}
+    `;
+    calcCable();
+  } else if (tool === 'power') {
+    const isAct = state.pwrType === 'active';
+    el.innerHTML = `
+      <h2 class="hero-title" style="margin-bottom:12px;">스피커 허용 전압 · 전류(A) 계산</h2>
+      <div class="field" style="margin-bottom:12px;">
+        <label>스피커 방식</label>
+        <div class="chip-row">
+          <button class="chip ${!isAct?'active':''}" onclick="setPwrType('passive')">패시브 (앰프 연결)</button>
+          <button class="chip ${isAct?'active':''}" onclick="setPwrType('active')">액티브 (220V 전원)</button>
+        </div>
+      </div>
+      <div class="form-grid cols-2">
+        <div class="field">
+          <label>${isAct ? '액티브 1통 출력 / 소비전력 (W)' : '스피커 1통 출력 (W RMS)'}</label>
+          <input type="number" class="input-box mono" id="pWatts" step="10" value="${state.pwrWatts}" oninput="calcPower()">
+          <div class="chip-row" style="margin-top:8px;">
+            ${(isAct ? [300, 500, 1000, 1500, 2000] : [100, 300, 500, 1000, 1500]).map(w => `<button class="chip ${state.pwrWatts===w?'active':''}" onclick="setPwrWatts(${w})">${w}W</button>`).join('')}
+          </div>
+        </div>
+        <div class="field">
+          <label>수량 (통)</label>
+          <input type="number" class="input-box mono" id="pCount" min="1" max="64" value="${state.pwrCount}" oninput="calcPower()">
+        </div>
+        ${!isAct ? `
+        <div class="field" style="grid-column: 1 / -1;">
+          <label>부하 임피던스 / 라인 방식</label>
+          <div class="chip-row">
+            ${[
+              {k:'2', l:'2 Ω'},
+              {k:'4', l:'4 Ω'},
+              {k:'8', l:'8 Ω'},
+              {k:'16', l:'16 Ω'},
+              {k:'70v', l:'70V 라인'},
+              {k:'100v', l:'100V 라인'}
+            ].map(m => `<button class="chip ${state.pwrMode===m.k?'active':''}" onclick="setPwrMode('${m.k}')">${m.l}</button>`).join('')}
+          </div>
+        </div>` : ''}
+        <div class="field" style="grid-column: 1 / -1;">
+          <label>${isAct ? '내장 앰프 방식 (AC 220V 전류 추정)' : '앰프 방식 (AC 220V 소비전류 추정용)'}</label>
+          <div class="chip-row">
+            <button class="chip ${state.pwrAmpClass==='D'?'active':''}" onclick="setPwrClass('D')">Class-D (고효율 ~80%)</button>
+            <button class="chip ${state.pwrAmpClass==='AB'?'active':''}" onclick="setPwrClass('AB')">Class-AB (일반 ~55%)</button>
+          </div>
+        </div>
+      </div>
+      <div class="result-grid cols-3" id="pwrRes"></div>
+      <div class="alert ok" id="pwrAlert"></div>
+      ${saveBarHtml('power')}
+    `;
+    calcPower();
+  }
+}
+
+function saveBarHtml(tool) {
+  return `
+    <div class="save-bar">
+      <input type="text" class="input-box" id="saveSiteName" placeholder="현장 이름 입력 (예: 반석교회 본당)">
+      <button class="btn-primary" onclick="saveCurrentSite('${tool}')">🔖 현장 저장</button>
+    </div>
+  `;
+}
+
+function setHaas(v) {
+  state.delayHaas = v;
+  renderTool('delay');
+}
+
+function calcDelayFromDual() {
+  const m = parseFloat(document.getElementById('dMainDist').value) || 0;
+  const d = parseFloat(document.getElementById('dSubDist').value) || 0;
+  state.mainDist = m;
+  state.subDelayDist = d;
+  const diff = Math.max(0, m - d);
+  document.getElementById('dDist').value = Number(diff.toFixed(2));
+  document.getElementById('quickMainDist').value = m;
+  document.getElementById('quickDelayDist').value = d;
+  if (state.quickMode === 'm2ms') {
+    document.getElementById('quickInput').value = Number(diff.toFixed(2));
+    updateQuick();
+  }
+  calcDelay();
+}
+
+function calcDelay() {
+  const dist = parseFloat(document.getElementById('dDist').value) || 0;
+  state.delayDist = dist;
+  const c = speedOfSound(state.tempC);
+  const physMs = (dist / c) * 1000;
+  const recMs = physMs + state.delayHaas;
+  const samples = Math.round((recMs / 1000) * state.sampleRate);
+  document.getElementById('delayRes').innerHTML = `
+    <div class="stat-box">
+      <div class="stat-label">물리적 도달 시간</div>
+      <div class="stat-val mono">${physMs.toFixed(2)} ms</div>
+      <div class="stat-sub">기온 ${state.tempC}°C 기준</div>
+    </div>
+    <div class="stat-box highlight">
+      <div class="stat-label">권장 딜레이 (Haas +${state.delayHaas}ms)</div>
+      <div class="stat-val mono">${recMs.toFixed(2)} ms</div>
+      <div class="stat-sub">소리가 메인에서 오는 듯 자연스럽게</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">샘플 수 (${state.sampleRate/1000}kHz)</div>
+      <div class="stat-val mono">${samples.toLocaleString()}</div>
+      <div class="stat-sub">DSP 샘플 입력용</div>
+    </div>
+  `;
+  document.getElementById('delayNote').textContent =
+    state.delayHaas === 0
+      ? '물리적 시간 일치(0ms 오프셋) 기준입니다. 교회·강당 보컬 명료도는 +10~15ms 권장.'
+      : `Haas 이펙트 +${state.delayHaas}ms가 더해져 청중이 앞쪽 메인 스피커에 음상이 맺히는 느낌을 받습니다.`;
+}
+
+function setSubXover(f) {
+  state.subXoverHz = f;
+  renderTool('subtop');
+}
+
+function calcSubTop() {
+  const topD = parseFloat(document.getElementById('stTop').value) || 0;
+  const subD = parseFloat(document.getElementById('stSub').value) || 0;
+  const hz = Math.max(20, parseFloat(document.getElementById('stHz').value) || 90);
+  state.subTopDist = topD;
+  state.subBassDist = subD;
+  state.subXoverHz = hz;
+
+  const c = speedOfSound(state.tempC);
+  const diff = Math.abs(topD - subD);
+  const delayMs = (diff / c) * 1000;
+  const samples = Math.round((delayMs / 1000) * state.sampleRate);
+  const periodMs = 1000 / hz;
+  const halfWaveMs = periodMs / 2;
+
+  let targetLabel = '동일 거리 (딜레이 0 ms)';
+  let targetSub = '두 스피커 파면이 동시에 도달해요';
+  if (topD < subD) {
+    targetLabel = '탑 스피커에 딜레이';
+    targetSub = `탑이 서브보다 ${diff.toFixed(2)}m 가까움`;
+  } else if (subD < topD) {
+    targetLabel = '서브우퍼에 딜레이';
+    targetSub = `서브가 탑보다 ${diff.toFixed(2)}m 가까움`;
+  }
+
+  document.getElementById('subTopRes').innerHTML = `
+    <div class="stat-box highlight">
+      <div class="stat-label">${targetLabel}</div>
+      <div class="stat-val mono">${delayMs.toFixed(2)} ms</div>
+      <div class="stat-sub">${targetSub}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">거리 차이 · 샘플</div>
+      <div class="stat-val mono">${diff.toFixed(2)} m</div>
+      <div class="stat-sub">${samples} samples @ ${(state.sampleRate/1000).toFixed(1)}kHz</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">${hz}Hz 반파장 (180°)</div>
+      <div class="stat-val mono">${halfWaveMs.toFixed(2)} ms</div>
+      <div class="stat-sub">1주기(360°): ${periodMs.toFixed(2)} ms</div>
+    </div>
+  `;
+
+  const note = document.getElementById('subTopNote');
+  if (diff === 0) {
+    note.textContent = `물리 거리는 같지만, 크로스오버 필터/앰프 지연 차이로 ${hz}Hz 대역에서 소리가 비면 극성 반전(Ø)이나 0 ~ ${halfWaveMs.toFixed(2)} ms 미세 조정을 확인해 보세요.`;
+  } else {
+    const who = topD < subD ? '탑 스피커' : '서브우퍼';
+    note.textContent = `먼저 ${who}에 ${delayMs.toFixed(2)} ms를 건 뒤, ${hz}Hz 톤/음악에서 극성 반전(Ø)을 눌렀을 때 저음이 확실히 줄어들면 위상이 잘 맞은 상태예요. (반대로 더 커지면 ${halfWaveMs.toFixed(2)} ms 추가 또는 극성 반전)`;
+  }
+}
+
+function setPhaseFreq(f) {
+  document.getElementById('pFreq').value = f;
+  calcPhase();
+}
+
+function calcPhase() {
+  const f = Math.max(1, parseFloat(document.getElementById('pFreq').value) || 100);
+  const ms = parseFloat(document.getElementById('pMs').value) || 0;
+  state.phaseFreq = f;
+  state.phaseMs = ms;
+  const c = speedOfSound(state.tempC);
+  const periodMs = 1000 / f;
+  const wavelength = c / f;
+  const deg = (ms / periodMs) * 360;
+  const wrapped = ((deg % 360) + 360) % 360;
+  document.getElementById('phaseRes').innerHTML = `
+    <div class="stat-box">
+      <div class="stat-label">주기 (1사이클)</div>
+      <div class="stat-val mono">${periodMs.toFixed(2)} ms</div>
+      <div class="stat-sub">180° 반전: ${(periodMs/2).toFixed(2)} ms</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">파장 (λ)</div>
+      <div class="stat-val mono">${wavelength.toFixed(2)} m</div>
+      <div class="stat-sub">반파장(상쇄): ${(wavelength/2).toFixed(2)} m</div>
+    </div>
+    <div class="stat-box highlight">
+      <div class="stat-label">위상차 (${ms}ms 기준)</div>
+      <div class="stat-val mono">${deg.toFixed(1)}°</div>
+      <div class="stat-sub">정규화: ${wrapped.toFixed(1)}°</div>
+    </div>
+  `;
+  const note = document.getElementById('phaseNote');
+  if (wrapped >= 120 && wrapped <= 240) {
+    note.className = 'alert danger';
+    note.textContent = `⚠️ ${f}Hz에서 위상이 ${wrapped.toFixed(0)}° 어긋나 상쇄(캔슬) 구간입니다. 극성 반전 또는 딜레이 조정이 필요합니다.`;
+  } else {
+    note.className = 'alert ok';
+    note.textContent = `✓ ${f}Hz에서 위상 정렬이 양호합니다 (보강 구간).`;
+  }
+}
+
+function calcSpl() {
+  const refDb = parseFloat(document.getElementById('sRefDb').value) || 0;
+  const dist = Math.max(0.1, parseFloat(document.getElementById('sDist').value) || 1);
+  state.splRefDb = refDb;
+  state.splTargetDist = dist;
+  const loss = 20 * Math.log10(dist / state.splRefDist);
+  const targetDb = refDb - loss;
+  document.getElementById('splRes').innerHTML = `
+    <div class="stat-box highlight">
+      <div class="stat-label">${dist}m 지점 예상 음압</div>
+      <div class="stat-val mono">${targetDb.toFixed(1)} dB</div>
+      <div class="stat-sub">포인트 소스 자유음장 기준</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">거리 감쇠량</div>
+      <div class="stat-val mono">-${loss.toFixed(1)} dB</div>
+      <div class="stat-sub">거리 2배마다 -6.0 dB</div>
+    </div>
+  `;
+  const rows = [1, 2, 4, 8, 12, 16, 24, 32].map(d => {
+    const l = 20 * Math.log10(d / state.splRefDist);
+    return `<tr><td class="mono">${d} m</td><td class="mono">-${l.toFixed(1)} dB</td><td class="mono"><strong>${(refDb - l).toFixed(1)} dB SPL</strong></td></tr>`;
+  }).join('');
+  document.getElementById('splTable').innerHTML = `
+    <thead><tr><th>거리</th><th>감쇠</th><th>예상 음압</th></tr></thead>
+    <tbody>${rows}</tbody>
+  `;
+}
+
+function setLevelPreset(dbu) {
+  document.getElementById('lDbu').value = dbu;
+  calcLevelFrom('dbu');
+}
+
+function calcLevelFrom(src) {
+  let dbu, vrms;
+  const ref = Math.sqrt(0.6); // 0.77459666924 Vrms
+  if (src === 'dbu') {
+    dbu = parseFloat(document.getElementById('lDbu').value) || 0;
+    vrms = ref * Math.pow(10, dbu / 20);
+    document.getElementById('lVrms').value = vrms.toFixed(3);
+  } else {
+    vrms = Math.max(0.0001, parseFloat(document.getElementById('lVrms').value) || 0.775);
+    dbu = 20 * Math.log10(vrms / ref);
+    document.getElementById('lDbu').value = dbu.toFixed(2);
+  }
+  state.levelDbu = dbu;
+  const dbv = 20 * Math.log10(vrms);
+  const vpp = vrms * 2 * Math.SQRT2;
+  document.getElementById('levelRes').innerHTML = `
+    <div class="stat-box highlight">
+      <div class="stat-label">dBu</div>
+      <div class="stat-val mono">${dbu.toFixed(2)}</div>
+      <div class="stat-sub">0.775V 기준</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">dBV</div>
+      <div class="stat-val mono">${dbv.toFixed(2)}</div>
+      <div class="stat-sub">1.0V 기준</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Vpp (피크투피크)</div>
+      <div class="stat-val mono">${vpp.toFixed(2)} V</div>
+      <div class="stat-sub">Vrms: ${vrms.toFixed(3)} V</div>
+    </div>
+  `;
+}
+
+function setImpOhms(o) { state.impOhms = o; renderTool('impedance'); }
+function setImpMode(m) { state.impMode = m; renderTool('impedance'); }
+
+function calcImp() {
+  const n = Math.max(1, parseInt(document.getElementById('iCount').value) || 1);
+  const ampW = Math.max(0, parseFloat(document.getElementById('iAmpW').value) || 0);
+  state.impCount = n;
+  state.impAmpW = ampW;
+  let totalZ = state.impOhms;
+  if (state.impMode === 'parallel') totalZ = state.impOhms / n;
+  else if (state.impMode === 'series') totalZ = state.impOhms * n;
+  else {
+    // 2개 직렬 쌍을 병렬
+    const pairs = Math.max(1, n / 2);
+    totalZ = (state.impOhms * 2) / pairs;
+  }
+  const perSpkW = ampW / n;
+  document.getElementById('impRes').innerHTML = `
+    <div class="stat-box highlight">
+      <div class="stat-label">합성 임피던스</div>
+      <div class="stat-val mono">${totalZ.toFixed(2)} Ω</div>
+      <div class="stat-sub">${state.impOhms}Ω × ${n}통</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">스피커 1통당 입력</div>
+      <div class="stat-val mono">${perSpkW.toFixed(0)} W</div>
+      <div class="stat-sub">앰프 ${ampW}W 균등 배분</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">연결 방식</div>
+      <div class="stat-val">${state.impMode==='parallel'?'병렬':state.impMode==='series'?'직렬':'직병렬'}</div>
+      <div class="stat-sub">${state.impMode==='series_parallel'&&n%2!==0?'짝수 통 권장':''}</div>
+    </div>
+  `;
+  const al = document.getElementById('impAlert');
+  if (totalZ < 2) {
+    al.className = 'alert danger';
+    al.textContent = `🚨 합성 임피던스(${totalZ.toFixed(2)}Ω)가 2Ω 미만입니다! 앰프 보호회로 작동·과열 위험이 큽니다. 직병렬 또는 채널 분리를 권장합니다.`;
+  } else if (totalZ < 4) {
+    al.className = 'alert warn';
+    al.textContent = `⚠️ ${totalZ.toFixed(2)}Ω 부하입니다. 사용하시는 앰프가 2Ω 안정 구동을 지원하는지 확인하세요.`;
+  } else {
+    al.className = 'alert ok';
+    al.textContent = `✓ 대부분의 PA 앰프에서 안정적으로 구동되는 부하(${totalZ.toFixed(2)}Ω)입니다.`;
+  }
+}
+
+function setCableGauge(g) { state.cableGauge = g; renderTool('cable'); }
+function setCableOhms(o) { state.cableOhms = o; renderTool('cable'); }
+
+function calcCable() {
+  const len = Math.max(1, parseFloat(document.getElementById('cLen').value) || 1);
+  state.cableLen = len;
+  // 구리 비저항 0.0172 ohm*mm2/m, 왕복(2선) = *2
+  const rLoop = (0.0172 / state.cableGauge) * (len * 2);
+  const ratio = state.cableOhms / (state.cableOhms + rLoop);
+  const lossDb = -20 * Math.log10(ratio);
+  const lossPct = (1 - Math.pow(ratio, 2)) * 100;
+  document.getElementById('cableRes').innerHTML = `
+    <div class="stat-box">
+      <div class="stat-label">왕복 선로 저항</div>
+      <div class="stat-val mono">${rLoop.toFixed(2)} Ω</div>
+      <div class="stat-sub">${len}m × 2선 (${state.cableGauge}mm²)</div>
+    </div>
+    <div class="stat-box highlight">
+      <div class="stat-label">출력 손실 (dB)</div>
+      <div class="stat-val mono">-${lossDb.toFixed(2)} dB</div>
+      <div class="stat-sub">부하 ${state.cableOhms}Ω 기준</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">전력 손실률</div>
+      <div class="stat-val mono">${lossPct.toFixed(1)} %</div>
+      <div class="stat-sub">열로 소실되는 비율</div>
+    </div>
+  `;
+  const al = document.getElementById('cableAlert');
+  if (lossPct > 15) {
+    al.className = 'alert danger';
+    al.textContent = `⚠️ 손실(${lossPct.toFixed(1)}%)이 큽니다. 굵은 케이블(4.0mm²)로 올리거나 앰프를 스피커 가까이에 배치하세요.`;
+  } else if (lossPct > 7) {
+    al.className = 'alert warn';
+    al.textContent = `손실이 다소 있는 편입니다(${lossPct.toFixed(1)}%). 저역 펀치감이 중요하면 1단계 굵은 선을 권장합니다.`;
+  } else {
+    al.className = 'alert ok';
+    al.textContent = `✓ 손실 ${lossPct.toFixed(1)}%로 현장 사용에 아주 양호합니다.`;
+  }
+}
+
+function setPwrType(t) { state.pwrType = t; renderTool('power'); }
+function setPwrWatts(w) { state.pwrWatts = w; renderTool('power'); }
+function setPwrMode(m) { state.pwrMode = m; renderTool('power'); }
+function setPwrClass(c) { state.pwrAmpClass = c; renderTool('power'); }
+
+function calcPower() {
+  const wEach = Math.max(1, parseFloat(document.getElementById('pWatts').value) || 0);
+  const cnt = Math.max(1, parseInt(document.getElementById('pCount').value, 10) || 1);
+  state.pwrWatts = wEach;
+  state.pwrCount = cnt;
+
+  const totalW = wEach * cnt;
+  const eff = state.pwrAmpClass === 'D' ? 0.80 : 0.55;
+  const pf = 0.85;
+  const acWattsFull = totalW / eff;
+  const acAmpFull = acWattsFull / (220 * pf);
+  const acAmpMusic = acAmpFull * 0.35;
+
+  if (state.pwrType === 'active') {
+    const eachAcFull = (wEach / eff) / (220 * pf);
+    const eachAcMusic = eachAcFull * 0.35;
+    const maxPer16A = Math.max(1, Math.floor(13 / Math.max(0.1, eachAcFull))); // 16A 차단기 80% 안전율
+    document.getElementById('pwrRes').innerHTML = `
+      <div class="stat-box highlight">
+        <div class="stat-label">1통 AC 220V 전류</div>
+        <div class="stat-val mono">${eachAcMusic.toFixed(2)} ~ ${eachAcFull.toFixed(2)} A</div>
+        <div class="stat-sub">실사용 ~ 피크 (${wEach}W 기준)</div>
+      </div>
+      <div class="stat-box highlight">
+        <div class="stat-label">총 ${cnt}통 합계 전류</div>
+        <div class="stat-val mono">${acAmpMusic.toFixed(1)} ~ ${acAmpFull.toFixed(1)} A</div>
+        <div class="stat-sub">총 출력 ${totalW.toLocaleString()}W · 220V</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">16A 라인 안전 통수</div>
+        <div class="stat-val mono">최대 ${maxPer16A} 통</div>
+        <div class="stat-sub">파워콘 링크·멀티탭 1회로 기준</div>
+      </div>
+    `;
+    const al = document.getElementById('pwrAlert');
+    if (acAmpFull > 14) {
+      al.className = 'alert warn';
+      al.textContent = `피크 시 총 ${acAmpFull.toFixed(1)}A로 16A 한 회로에 다 꽂으면 차단기가 떨어질 수 있어요. 회로당 ${maxPer16A}통 이하로 나눠 꽂으세요.`;
+    } else {
+      al.className = 'alert ok';
+      al.textContent = `✓ 총 ${cnt}통 합계 ${acAmpMusic.toFixed(1)}~${acAmpFull.toFixed(1)}A로 220V 16A 일반 콘센트 1회로에서 여유 있어요.`;
+    }
+    return;
+  }
+
+  let vRms = 0;
+  let iEach = 0;
+  let iTotal = 0;
+  let modeLabel = '';
+
+  if (state.pwrMode === '100v' || state.pwrMode === '70v') {
+    vRms = state.pwrMode === '100v' ? 100 : 70;
+    iEach = wEach / vRms;
+    iTotal = totalW / vRms;
+    modeLabel = `${vRms}V 하이임피던스 라인`;
+  } else {
+    const r = parseFloat(state.pwrMode) || 8;
+    vRms = Math.sqrt(wEach * r);
+    iEach = Math.sqrt(wEach / r);
+    iTotal = iEach * cnt;
+    modeLabel = `${r}Ω 로우임피던스`;
+  }
+
+  const vPeak = vRms * Math.SQRT2;
+  let wireRec = '1.5 mm² (16AWG)';
+  if (iEach > 18) wireRec = '4.0 mm² (12AWG) 이상';
+  else if (iEach > 10) wireRec = '2.5 mm² (14AWG) 이상';
+
+  document.getElementById('pwrRes').innerHTML = `
+    <div class="stat-box highlight">
+      <div class="stat-label">허용(구동) 전압</div>
+      <div class="stat-val mono">${vRms.toFixed(1)} Vrms</div>
+      <div class="stat-sub">피크 ${vPeak.toFixed(1)} V · ${modeLabel}</div>
+    </div>
+    <div class="stat-box highlight">
+      <div class="stat-label">스피커 전류 (1통 / 합계)</div>
+      <div class="stat-val mono">${iEach.toFixed(2)} A</div>
+      <div class="stat-sub">총 ${cnt}통 합계 ${iTotal.toFixed(2)} A</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">AC 220V 소비전류</div>
+      <div class="stat-val mono">${acAmpMusic.toFixed(1)} ~ ${acAmpFull.toFixed(1)} A</div>
+      <div class="stat-sub">총 ${totalW.toLocaleString()}W (실사용 ~ 피크)</div>
+    </div>
+  `;
+
+  const al = document.getElementById('pwrAlert');
+  if (acAmpFull > 15) {
+    al.className = 'alert warn';
+    al.textContent = `권장 스피커선: ${wireRec} · 풀출력 시 220V ${acAmpFull.toFixed(1)}A로 16A/20A 차단기 분리가 안전해요.`;
+  } else {
+    al.className = 'alert ok';
+    al.textContent = `권장 스피커선: ${wireRec} · 총 출력 ${totalW.toLocaleString()}W 기준 일반 220V 콘센트(16A) 여유 있어요.`;
+  }
+}
+
+function getSummaryForTool(tool) {
+  const c = speedOfSound(state.tempC);
+  if (tool === 'delay') {
+    const ms = (state.delayDist / c) * 1000;
+    return {
+      label: '딜레이 설정',
+      summary: `${state.delayDist}m → 물리 ${ms.toFixed(2)}ms · 권장 ${(ms+state.delayHaas).toFixed(2)}ms (+${state.delayHaas}ms, ${state.tempC}°C)`,
+      snapshot: { dist: state.delayDist, haas: state.delayHaas, tempC: state.tempC }
+    };
+  }
+  if (tool === 'subtop') {
+    const diff = Math.abs(state.subTopDist - state.subBassDist);
+    const ms = (diff / c) * 1000;
+    const who = state.subTopDist < state.subBassDist ? '탑' : (state.subBassDist < state.subTopDist ? '서브' : '동일');
+    return {
+      label: '서브↔탑 얼라인',
+      summary: `탑 ${state.subTopDist}m / 서브 ${state.subBassDist}m → ${who} +${ms.toFixed(2)}ms (${state.subXoverHz}Hz)`,
+      snapshot: { top: state.subTopDist, sub: state.subBassDist, hz: state.subXoverHz }
+    };
+  }
+  if (tool === 'phase') {
+    return {
+      label: '주파수·위상',
+      summary: `${state.phaseFreq}Hz · ${state.phaseMs}ms → 위상 ${((state.phaseMs/(1000/state.phaseFreq))*360).toFixed(1)}°`,
+      snapshot: { freq: state.phaseFreq, ms: state.phaseMs }
+    };
+  }
+  if (tool === 'spl') {
+    const loss = 20 * Math.log10(state.splTargetDist / state.splRefDist);
+    return {
+      label: '거리별 음압',
+      summary: `기준 ${state.splRefDb}dB → ${state.splTargetDist}m에서 ${(state.splRefDb-loss).toFixed(1)}dB SPL`,
+      snapshot: { refDb: state.splRefDb, targetDist: state.splTargetDist }
+    };
+  }
+  if (tool === 'level') {
+    return {
+      label: '레벨 변환',
+      summary: `${state.levelDbu.toFixed(2)} dBu`,
+      snapshot: { dbu: state.levelDbu }
+    };
+  }
+  if (tool === 'impedance') {
+    return {
+      label: '스피커 연결',
+      summary: `${state.impOhms}Ω × ${state.impCount}통 (${state.impMode}) · 앰프 ${state.impAmpW}W`,
+      snapshot: { ohms: state.impOhms, count: state.impCount, mode: state.impMode, ampW: state.impAmpW }
+    };
+  }
+  if (tool === 'power') {
+    const tLabel = state.pwrType === 'active' ? '액티브' : `패시브 ${state.pwrMode}`;
+    return {
+      label: '전압·전류(A)',
+      summary: `${tLabel} · ${state.pwrWatts}W × ${state.pwrCount}통 · Class-${state.pwrAmpClass}`,
+      snapshot: { type: state.pwrType, watts: state.pwrWatts, count: state.pwrCount, mode: state.pwrMode, ampClass: state.pwrAmpClass }
+    };
+  }
+  return {
+    label: '케이블 손실',
+    summary: `${state.cableLen}m · ${state.cableGauge}mm² · ${state.cableOhms}Ω 부하`,
+    snapshot: { len: state.cableLen, gauge: state.cableGauge, ohms: state.cableOhms }
+  };
+}
+
+function saveCurrentSite(tool) {
+  const input = document.getElementById('saveSiteName');
+  const name = (input.value || '').trim() || `현장 기록 (${new Date().toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit'})})`;
+  const info = getSummaryForTool(tool);
+  const id = Date.now().toString(36);
+  const entry = {
+    id,
+    name,
+    tool,
+    label: info.label,
+    summary: info.summary,
+    snapshot: info.snapshot,
+    savedAt: new Date().toLocaleDateString('ko-KR') + ' ' + new Date().toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit'})
+  };
+  try {
+    localStorage.setItem(SAVE_PREFIX + id, JSON.stringify(entry));
+    input.value = '';
+    updateSavedCount();
+    showToast(`'${name}' 저장되었어요`);
+  } catch (e) {}
+}
+
+function getAllSaved() {
+  const list = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith(SAVE_PREFIX)) {
+      try { list.push(JSON.parse(localStorage.getItem(k))); } catch (e) {}
+    }
+  }
+  return list.sort((a, b) => (b.id > a.id ? 1 : -1));
+}
+
+function updateSavedCount() {
+  const n = getAllSaved().length;
+  document.getElementById('savedCountBadge').textContent = `저장된 현장 ${n}건`;
+}
+
+function renderSavedList() {
+  const list = getAllSaved();
+  const el = document.getElementById('savedList');
+  if (list.length === 0) {
+    el.innerHTML = `<div class="card empty-state">아직 저장된 현장이 없어요.<br>각 계산기 아래에서 현장 이름을 넣고 저장해 두세요.</div>`;
+    return;
+  }
+  el.innerHTML = list.map(item => `
+    <div class="saved-item">
+      <div class="saved-info">
+        <h4>${escapeHtml(item.name)} <span class="badge" style="margin-left:4px;">${escapeHtml(item.label)}</span></h4>
+        <p class="mono">${escapeHtml(item.summary)}</p>
+        <p style="margin-top:3px; color:var(--text-muted);">${escapeHtml(item.savedAt)}</p>
+      </div>
+      <div class="saved-actions">
+        <button class="btn-secondary" onclick="loadSavedSite('${item.id}')">불러오기</button>
+        <button class="btn-danger" onclick="deleteSavedSite('${item.id}')">삭제</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function loadSavedSite(id) {
+  try {
+    const raw = localStorage.getItem(SAVE_PREFIX + id);
+    if (!raw) return;
+    const item = JSON.parse(raw);
+    const s = item.snapshot || {};
+    if (item.tool === 'delay') { state.delayDist = s.dist ?? 20; state.delayHaas = s.haas ?? 12; }
+    else if (item.tool === 'subtop') { state.subTopDist = s.top ?? 15.0; state.subBassDist = s.sub ?? 16.5; state.subXoverHz = s.hz ?? 90; }
+    else if (item.tool === 'phase') { state.phaseFreq = s.freq ?? 100; state.phaseMs = s.ms ?? 2.5; }
+    else if (item.tool === 'spl') { state.splRefDb = s.refDb ?? 98; state.splTargetDist = s.targetDist ?? 20; }
+    else if (item.tool === 'level') { state.levelDbu = s.dbu ?? 4; }
+    else if (item.tool === 'impedance') { state.impOhms = s.ohms ?? 8; state.impCount = s.count ?? 4; state.impMode = s.mode ?? 'parallel'; state.impAmpW = s.ampW ?? 600; }
+    else if (item.tool === 'cable') { state.cableLen = s.len ?? 30; state.cableGauge = s.gauge ?? 2.5; state.cableOhms = s.ohms ?? 8; }
+    else if (item.tool === 'power') { state.pwrType = s.type ?? 'passive'; state.pwrWatts = s.watts ?? 500; state.pwrCount = s.count ?? 2; state.pwrMode = s.mode ?? '8'; state.pwrAmpClass = s.ampClass ?? 'D'; }
+    switchTab('calc');
+    openTool(item.tool);
+    showToast(`'${item.name}' 불러왔어요`);
+  } catch (e) {}
+}
+
+function deleteSavedSite(id) {
+  localStorage.removeItem(SAVE_PREFIX + id);
+  updateSavedCount();
+  renderSavedList();
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+loadSettings();
+updateQuick();
+</script>
+</body>
+</html>

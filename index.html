@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>초보 음향 가이드 · 사운드코리아</title>
+<style>
+  :root {
+    --bg: #071936;
+    --bg-grad: radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.20), transparent 42%),
+               radial-gradient(circle at 88% 18%, rgba(139, 92, 246, 0.22), transparent 44%),
+               radial-gradient(circle at 50% 95%, rgba(6, 182, 212, 0.16), transparent 50%),
+               linear-gradient(145deg, #06152D 0%, #093253 52%, #074A60 100%);
+    --surface: rgba(8, 25, 52, 0.74);
+    --surface-sub: rgba(11, 35, 70, 0.80);
+    --oled: rgba(4, 12, 27, 0.90);
+    --oled-border: rgba(56, 189, 248, 0.28);
+    --border: rgba(148, 163, 184, 0.22);
+    --border-strong: rgba(56, 189, 248, 0.34);
+    --text: #F8FAFC;
+    --text-sub: #CBD5E1;
+    --text-muted: #94A3B8;
+    --accent: #38BDF8;
+    --accent-soft: rgba(56, 189, 248, 0.16);
+    --gold: #FACC15;
+    --ok: #34D399;
+    --ok-soft: rgba(16, 185, 129, 0.16);
+    --warn: #FBBF24;
+    --warn-soft: rgba(245, 158, 11, 0.16);
+    --danger: #FB7185;
+    --danger-soft: rgba(244, 63, 94, 0.16);
+    --shadow: 0 10px 30px rgba(2, 8, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --radius: 14px;
+    --nav-h: 64px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    background-image: var(--bg-grad);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.5;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  .mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .app {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 16px 16px calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px);
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    background: rgba(7, 22, 46, 0.84);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .brand-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+  }
+  .led-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10B981;
+    box-shadow: 0 0 8px #10B981;
+  }
+  .sk-brand {
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    margin: 2px 0 0;
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+  }
+  .sk-w { color: #FFFFFF; }
+  .sk-k {
+    background: linear-gradient(90deg, #60A5FA 0%, #818CF8 50%, #C084FC 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle { font-size: 12px; color: var(--text-sub); margin: 3px 0 0; }
+  .topbar-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 7px 11px;
+    border-radius: 8px;
+    background: var(--oled);
+    border: 1px solid var(--oled-border);
+    color: var(--gold);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .badge.shop {
+    background: var(--gold);
+    color: #0F172A;
+    border-color: #FDE047;
+    font-weight: 900;
+  }
+
+  .card {
+    background: var(--surface);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .card-kicker {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .card-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0 0 6px;
+  }
+  .card-desc {
+    font-size: 13px;
+    color: var(--text-sub);
+    margin: 0 0 14px;
+  }
+
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+  }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    padding: 8px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    color: var(--text-sub);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #06152D;
+  }
+
+  .input-box {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--oled);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    outline: none;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 600px) {
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .result-box {
+    background: var(--oled);
+    border: 1px solid var(--oled-border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 10px;
+  }
+  .res-big {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--accent);
+    margin: 2px 0 6px;
+  }
+  .res-sub {
+    font-size: 13px;
+    color: var(--text-sub);
+    margin: 0;
+  }
+  .pkg-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .pkg-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    text-decoration: none;
+    color: var(--text);
+  }
+  .pkg-item:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.10); }
+  .pkg-info { min-width: 0; flex: 1; }
+  .pkg-code { font-size: 10px; font-weight: 800; color: var(--accent); }
+  .pkg-name { font-size: 13px; font-weight: 700; margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pkg-price { font-size: 13px; font-weight: 900; color: var(--gold); white-space: nowrap; }
+
+  .spec-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .spec-item {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+  }
+  .spec-item span { display: block; font-size: 11px; color: var(--text-muted); }
+  .spec-item strong { font-size: 14px; color: var(--text); }
+
+  .alert {
+    margin-top: 10px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .alert.ok { background: var(--ok-soft); color: var(--ok); }
+  .alert.warn { background: var(--warn-soft); color: var(--warn); }
+  .alert.danger { background: var(--danger-soft); color: var(--danger); }
+
+  .cta-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .btn-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    background: var(--gold);
+    color: #0F172A;
+    font-size: 13px;
+    font-weight: 900;
+    text-decoration: none;
+    flex: 1;
+    min-width: 150px;
+  }
+  .btn-line {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    background: var(--surface-sub);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    flex: 1;
+    min-width: 130px;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: rgba(6, 20, 44, 0.90);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: center;
+    z-index: 30;
+  }
+  .bottom-nav-inner {
+    width: 100%;
+    max-width: 880px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+  }
+  .nav-btn.active { color: var(--accent); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div>
+      <a href="https://www.sound-korea.co.kr" target="_blank" rel="noopener noreferrer" style="text-decoration:none; color:inherit; display:block;">
+        <div class="brand-kicker"><span class="led-dot"></span> 초보자용 쉬운 음향 가이드</div>
+        <h1 class="sk-brand"><span class="sk-w">SOUND</span><span class="sk-k">KOREA</span></h1>
+      </a>
+      <p class="subtitle">
+        음향·영상·LED전광판 렌탈·시공·설계·컨설팅 전문기업 · <a href="tel:15333886" style="color:var(--accent); font-weight:700; text-decoration:none;">📞 1533-3886</a>
+      </p>
+    </div>
+    <div class="topbar-actions">
+      <a class="badge" href="https://www.sound-korea.co.kr" target="_blank" rel="noopener noreferrer">sound-korea.co.kr ↗</a>
+      <a class="badge shop" href="https://smartstore.naver.com/soundkoreamall" target="_blank" rel="noopener noreferrer">음향장비 구매하기 ↗</a>
+    </div>
+  </header>
+
+  <!-- TAB 1: 공간별 음향 추천 -->
+  <section class="tab-pane active" id="tab-space">
+    <div class="card">
+      <div class="card-kicker">STEP 1 · 공간 고르기</div>
+      <h2 class="card-title">우리 공간에 딱 맞는 음향 찾기</h2>
+      <p class="card-desc">어려운 음향 용어 몰라도 돼요. 장소랑 평수만 고르면 알맞은 스피커·앰프 구성을 바로 알려드려요.</p>
+
+      <div class="field">
+        <label>어떤 공간인가요?</label>
+        <div class="chip-row" id="spaceChips">
+          <button class="chip active" onclick="setSpace('cafe')">☕ 카페 · 매장</button>
+          <button class="chip" onclick="setSpace('church')">⛪ 교회 · 성전</button>
+          <button class="chip" onclick="setSpace('mart')">🛒 마트 · 대형매장</button>
+          <button class="chip" onclick="setSpace('gym')">🏃 헬스 · 에어로빅</button>
+          <button class="chip" onclick="setSpace('class')">🏫 강의실 · 회의실</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>공간 크기 (평수)</label>
+        <div class="chip-row" id="sizeChips">
+          <button class="chip active" onclick="setSize('10')">10~20평</button>
+          <button class="chip" onclick="setSize('20')">21~30평</button>
+          <button class="chip" onclick="setSize('30')">31~40평</button>
+          <button class="chip" onclick="setSize('40')">41~50평</button>
+          <button class="chip" onclick="setSize('50')">51평 이상</button>
+        </div>
+      </div>
+
+      <div class="result-box" id="spaceResult"></div>
+      <div id="staticPkgWrap"><div class="pkg-group" id="pkg_cafe_10" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (9종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924658977"><div class="pkg-info"><div class="pkg-code mono">C12A-2</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-200 MF-40 2개 C12A-2</div></div><div class="pkg-price mono">506,600원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924665230"><div class="pkg-info"><div class="pkg-code mono">C12B-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-200 MF-20 3개</div></div><div class="pkg-price mono">566,100원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924666102"><div class="pkg-info"><div class="pkg-code mono">C12D-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-200 MCS-10 3개</div></div><div class="pkg-price mono">518,500원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924669970"><div class="pkg-info"><div class="pkg-code mono">C12B-2</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-200 MF-40 4개 C12B-2</div></div><div class="pkg-price mono">795,600원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924690376"><div class="pkg-info"><div class="pkg-code mono">C12C-1</div><div class="pkg-name">모스 앰프 스피커 유선마이크 시스템 패키지 BSA-200 MF-20 2개</div></div><div class="pkg-price mono">549,950원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924690485"><div class="pkg-info"><div class="pkg-code mono">C12E-1</div><div class="pkg-name">모스 앰프 스피커 유선마이크 시스템 패키지 BSA-200 MCS-10 2개</div></div><div class="pkg-price mono">540,600원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924592807"><div class="pkg-info"><div class="pkg-code mono">C12A-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-200 MF-20 2개</div></div><div class="pkg-price mono">421,600원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924690718"><div class="pkg-info"><div class="pkg-code mono">C12F-1</div><div class="pkg-name">모스 앰프 스피커 유선마이크 시스템 패키지 BSA-200 MCS-10 3개</div></div><div class="pkg-price mono">612,850원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924690880"><div class="pkg-info"><div class="pkg-code mono">C12C-2</div><div class="pkg-name">모스 앰프 스피커 유선마이크 시스템 패키지 BSA-200 MF-40 2개 C12C-2</div></div><div class="pkg-price mono">634,950원 ↗</div></a></div></div>
+<div class="pkg-group" id="pkg_cafe_20" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (3종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924666216"><div class="pkg-info"><div class="pkg-code mono">C23A-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-200 MF-20 4개 C23A-1</div></div><div class="pkg-price mono">625,600원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924670071"><div class="pkg-info"><div class="pkg-code mono">C23A-2</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-200 MF-40 4개 C23A-2</div></div><div class="pkg-price mono">795,600원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924690621"><div class="pkg-info"><div class="pkg-code mono">C23E-1</div><div class="pkg-name">모스 앰프 스피커 유선마이크 시스템 패키지 BSA-200 MCS-10 4개</div></div><div class="pkg-price mono">590,750원 ↗</div></a></div></div>
+<div class="pkg-group" id="pkg_cafe_40" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (1종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924669191"><div class="pkg-info"><div class="pkg-code mono">C45D-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-200 MCS-10 8개</div></div><div class="pkg-price mono">707,200원 ↗</div></a></div></div>
+<div class="pkg-group" id="pkg_cafe_30" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (3종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924667174"><div class="pkg-info"><div class="pkg-code mono">C34B-2</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-400 MF-40 2개 C34B-2</div></div><div class="pkg-price mono">574,600원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924690790"><div class="pkg-info"><div class="pkg-code mono">C34D-1</div><div class="pkg-name">모스 앰프 스피커 유선마이크 시스템 패키지 BSA-200 MCS-10 6개 C34D-1</div></div><div class="pkg-price mono">670,650원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924691048"><div class="pkg-info"><div class="pkg-code mono">C34E-1</div><div class="pkg-name">모스 앰프 스피커 유선마이크 시스템 패키지 BSA-200 MCS-10 6개 C34E-1</div></div><div class="pkg-price mono">713,150원 ↗</div></a></div></div>
+<div class="pkg-group" id="pkg_class_10" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (1종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924659756"><div class="pkg-info"><div class="pkg-code mono">S12A-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-200 MF-40 2개 S12A-1</div></div><div class="pkg-price mono">506,600원 ↗</div></a></div></div>
+<div class="pkg-group" id="pkg_mart_10" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (7종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924659524"><div class="pkg-info"><div class="pkg-code mono">M12A-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-200 MF-40 2개 M12A-1</div></div><div class="pkg-price mono">506,600원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924660295"><div class="pkg-info"><div class="pkg-code mono">M12B-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-200 MF-40 2개 M12B-1</div></div><div class="pkg-price mono">526,150원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926041694"><div class="pkg-info"><div class="pkg-code mono">M12C-1</div><div class="pkg-name">모스 앰프 스피커 유선마이크 시스템 패키지 BSA-200 MF-40 2개 M12C-1</div></div><div class="pkg-price mono">634,950원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926043206"><div class="pkg-info"><div class="pkg-code mono">M12D-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 BSA-200 MF-40 2개</div></div><div class="pkg-price mono">1,122,000원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926042639"><div class="pkg-info"><div class="pkg-code mono">M12F-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-200 MF-40 2개 M12F-1</div></div><div class="pkg-price mono">515,950원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926044037"><div class="pkg-info"><div class="pkg-code mono">M12G-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-200 MF-40 2개 M12G-1</div></div><div class="pkg-price mono">525,300원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926044887"><div class="pkg-info"><div class="pkg-code mono">M12E-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 BSA-400 MF-40 2개</div></div><div class="pkg-price mono">1,506,200원 ↗</div></a></div></div>
+<div class="pkg-group" id="pkg_mart_20" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (7종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926042243"><div class="pkg-info"><div class="pkg-code mono">M23B-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-400 MF-40 5개</div></div><div class="pkg-price mono">1,008,100원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926042148"><div class="pkg-info"><div class="pkg-code mono">M23C-1</div><div class="pkg-name">모스 앰프 스피커 유선마이크 시스템 패키지 BSA-200 MF-40 4개</div></div><div class="pkg-price mono">923,950원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926041767"><div class="pkg-info"><div class="pkg-code mono">M23A-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-200 MF-40 4개 M23A-1</div></div><div class="pkg-price mono">795,600원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926043314"><div class="pkg-info"><div class="pkg-code mono">M23F-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-200 MF-40 4개 M23F-1</div></div><div class="pkg-price mono">804,950원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926044321"><div class="pkg-info"><div class="pkg-code mono">M23D-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 BSA-200 MF-40 4개 M23D-1</div></div><div class="pkg-price mono">1,411,000원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926044489"><div class="pkg-info"><div class="pkg-code mono">M23G-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-200 MF-40 4개 M23G-1</div></div><div class="pkg-price mono">814,300원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926045190"><div class="pkg-info"><div class="pkg-code mono">M23E-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 BSA-200 MF-40 4개 M23E-1</div></div><div class="pkg-price mono">1,727,200원 ↗</div></a></div></div>
+<div class="pkg-group" id="pkg_mart_30" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (6종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926042349"><div class="pkg-info"><div class="pkg-code mono">M34C-1</div><div class="pkg-name">모스 앰프 스피커 유선마이크 시스템 패키지 BSA-400 MF-20 6개</div></div><div class="pkg-price mono">1,025,950원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926042693"><div class="pkg-info"><div class="pkg-code mono">M34A-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-400 MF-40 6개 M34A-1</div></div><div class="pkg-price mono">1,152,600원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926045115"><div class="pkg-info"><div class="pkg-code mono">M34D-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 BSA-400 MF-40 6개 M34D-1</div></div><div class="pkg-price mono">1,768,000원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926045286"><div class="pkg-info"><div class="pkg-code mono">M34G-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-400 MF-40 6개 M34G-1</div></div><div class="pkg-price mono">1,171,300원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926045361"><div class="pkg-info"><div class="pkg-code mono">M34E-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 BSA-400 MF-40 6개 M34E-1</div></div><div class="pkg-price mono">2,084,200원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926044999"><div class="pkg-info"><div class="pkg-code mono">M34F-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-400 MF-40 6개 M34F-1</div></div><div class="pkg-price mono">1,161,950원 ↗</div></a></div></div>
+<div class="pkg-group" id="pkg_mart_40" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (6종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926043279"><div class="pkg-info"><div class="pkg-code mono">M45A-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-400 MF-40 2개 M45A-1</div></div><div class="pkg-price mono">574,600원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926044413"><div class="pkg-info"><div class="pkg-code mono">M45B-1</div><div class="pkg-name">모스 앰프 스피커 유선마이크 시스템 패키지 BSA-400 MF-40 2개</div></div><div class="pkg-price mono">702,950원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926047444"><div class="pkg-info"><div class="pkg-code mono">M45F-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 BSA-400 MF-40 8개 M45F-1</div></div><div class="pkg-price mono">1,764,600원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926045573"><div class="pkg-info"><div class="pkg-code mono">M45E-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-400 MF-40 8개</div></div><div class="pkg-price mono">1,450,950원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926045656"><div class="pkg-info"><div class="pkg-code mono">M45C-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 BSA-400 MF-40 8개 M45C-1</div></div><div class="pkg-price mono">2,054,450원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926047736"><div class="pkg-info"><div class="pkg-code mono">M45D-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 BSA-400 MF-40 8개 M45D-1</div></div><div class="pkg-price mono">2,373,200원 ↗</div></a></div></div>
+<div class="pkg-group" id="pkg_mart_50" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (5종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926046553"><div class="pkg-info"><div class="pkg-code mono">M56A-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 MSA-600 MF-40 10개 M56A-1</div></div><div class="pkg-price mono">2,211,700원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926047492"><div class="pkg-info"><div class="pkg-code mono">M56B-1</div><div class="pkg-name">모스 앰프 스피커 유선마이크 시스템 패키지 MSA-600 MF-40 10개</div></div><div class="pkg-price mono">2,340,050원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926047921"><div class="pkg-info"><div class="pkg-code mono">M56C-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 MSA-600 MF-40 10개 M56C-1</div></div><div class="pkg-price mono">2,827,100원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926047830"><div class="pkg-info"><div class="pkg-code mono">M56E-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 MSA-600 MF-40 10개 M56E-1</div></div><div class="pkg-price mono">2,221,050원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926048119"><div class="pkg-info"><div class="pkg-code mono">M56D-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 MSA-600 MF-40 10개 M56D-1</div></div><div class="pkg-price mono">3,143,300원 ↗</div></a></div></div>
+<div class="pkg-group" id="pkg_gym_10" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (3종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924659637"><div class="pkg-info"><div class="pkg-code mono">F12A-2</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-200 MF-40 2개 F12A-2</div></div><div class="pkg-price mono">506,600원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926933027"><div class="pkg-info"><div class="pkg-code mono">A12A-1</div><div class="pkg-name">모스 앰프 스피커 헤드셋마이크 시스템 패키지 MPM-2600 MS-212 A12A-1</div></div><div class="pkg-price mono">2,550,850원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926933579"><div class="pkg-info"><div class="pkg-code mono">A12B-1</div><div class="pkg-name">모스 믹서 앰프 스피커 헤드셋마이크 패키지 SA-1000 MS-212 2개 A12B-1</div></div><div class="pkg-price mono">4,027,300원 ↗</div></a></div></div>
+<div class="pkg-group" id="pkg_gym_20" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (4종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924666305"><div class="pkg-info"><div class="pkg-code mono">F23A-1</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-200 MF-20 4개 F23A-1</div></div><div class="pkg-price mono">625,600원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13924666508"><div class="pkg-info"><div class="pkg-code mono">F23A-2</div><div class="pkg-name">모스 앰프 스피커 시스템 패키지 BSA-200 MF-20 4개 F23A-2</div></div><div class="pkg-price mono">625,600원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926933690"><div class="pkg-info"><div class="pkg-code mono">A23A-1</div><div class="pkg-name">모스 앰프 스피커 헤드셋마이크 시스템 패키지 MPM-2600 MS-212 A23A-1</div></div><div class="pkg-price mono">2,550,850원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926933810"><div class="pkg-info"><div class="pkg-code mono">A23B-1</div><div class="pkg-name">모스 믹서 앰프 스피커 헤드셋마이크 패키지 SA-1000 MS-212 2개 A23B-1</div></div><div class="pkg-price mono">4,118,250원 ↗</div></a></div></div>
+<div class="pkg-group" id="pkg_gym_30" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (2종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926933931"><div class="pkg-info"><div class="pkg-code mono">A34A-1</div><div class="pkg-name">모스 앰프 스피커 헤드셋마이크 시스템 패키지 MPM-2600 MS-215 A34A-1</div></div><div class="pkg-price mono">2,699,600원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926934005"><div class="pkg-info"><div class="pkg-code mono">A34B-1</div><div class="pkg-name">모스 믹서 앰프 스피커 헤드셋마이크 패키지 SA-2000 MS-215 2개 A34B-1</div></div><div class="pkg-price mono">4,528,800원 ↗</div></a></div></div>
+<div class="pkg-group" id="pkg_gym_40" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (2종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926934060"><div class="pkg-info"><div class="pkg-code mono">A45A-1</div><div class="pkg-name">모스 앰프 스피커 헤드셋마이크 시스템 패키지 MPM-2600 MS-215 A45A-1</div></div><div class="pkg-price mono">2,699,600원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926934165"><div class="pkg-info"><div class="pkg-code mono">A45B-1</div><div class="pkg-name">모스 믹서 앰프 스피커 헤드셋마이크 패키지 SA-2000 MS-215 2개 A45B-1</div></div><div class="pkg-price mono">4,528,800원 ↗</div></a></div></div>
+<div class="pkg-group" id="pkg_gym_50" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (2종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926934493"><div class="pkg-info"><div class="pkg-code mono">A56B-1</div><div class="pkg-name">모스 믹서 앰프 스피커 헤드셋마이크 패키지 SA-2000 MS-215 2개 A56B-1</div></div><div class="pkg-price mono">4,528,800원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926934226"><div class="pkg-info"><div class="pkg-code mono">A56A-1</div><div class="pkg-name">모스 앰프 스피커 헤드셋마이크 시스템 패키지 MPM-2600 MS-215 A56A-1</div></div><div class="pkg-price mono">2,699,600원 ↗</div></a></div></div>
+<div class="pkg-group" id="pkg_church_40" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (6종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926586243"><div class="pkg-info"><div class="pkg-code mono">H45A-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 MPM-2600 MS-215 H45A-1</div></div><div class="pkg-price mono">3,641,400원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926587072"><div class="pkg-info"><div class="pkg-code mono">H45B-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 MPM-2600 MS-215 H45B-1</div></div><div class="pkg-price mono">3,655,000원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926587992"><div class="pkg-info"><div class="pkg-code mono">H45C-1</div><div class="pkg-name">모스 믹서 무선마이크 시스템 패키지 MXM-12 H45C-1</div></div><div class="pkg-price mono">2,799,050원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926588624"><div class="pkg-info"><div class="pkg-code mono">H45D-1</div><div class="pkg-name">모스 믹서 무선마이크 시스템 패키지 MXM-16</div></div><div class="pkg-price mono">2,999,650원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926589419"><div class="pkg-info"><div class="pkg-code mono">H45E-1</div><div class="pkg-name">모스 믹서 앰프 스피커 무선마이크 시스템 패키지 SA-2000 MS-215 H45E-1</div></div><div class="pkg-price mono">5,717,100원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926590143"><div class="pkg-info"><div class="pkg-code mono">H45F-1</div><div class="pkg-name">모스 믹서 앰프 스피커 무선마이크 시스템 패키지 SA-2000 MS-215 H45F-1</div></div><div class="pkg-price mono">5,644,850원 ↗</div></a></div></div>
+<div class="pkg-group" id="pkg_church_20" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (6종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926585901"><div class="pkg-info"><div class="pkg-code mono">H23A-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 MPM-2600 MS-212 H23A-1</div></div><div class="pkg-price mono">3,230,850원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926586905"><div class="pkg-info"><div class="pkg-code mono">H23B-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 MPM-2600 MS-212 H23B-1</div></div><div class="pkg-price mono">3,244,450원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926588391"><div class="pkg-info"><div class="pkg-code mono">H23E-1</div><div class="pkg-name">모스 믹서 앰프 스피커 무선마이크 시스템 패키지 SA-1000 MS-212 H23E-1</div></div><div class="pkg-price mono">4,798,250원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926589043"><div class="pkg-info"><div class="pkg-code mono">H23C-1</div><div class="pkg-name">모스 믹서 앰프 스피커 무선마이크 시스템 패키지 SA-1000 MS-212 H23C-1</div></div><div class="pkg-price mono">4,764,250원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926588943"><div class="pkg-info"><div class="pkg-code mono">H23F-1</div><div class="pkg-name">모스 믹서 앰프 스피커 무선마이크 시스템 패키지 SA-1000 MS-212 H23F-1</div></div><div class="pkg-price mono">4,811,850원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926589896"><div class="pkg-info"><div class="pkg-code mono">H23D-1</div><div class="pkg-name">모스 믹서 앰프 스피커 무선마이크 시스템 패키지 SA-1000 MS-212 H23D-1</div></div><div class="pkg-price mono">4,777,850원 ↗</div></a></div></div>
+<div class="pkg-group" id="pkg_church_10" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (4종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926586080"><div class="pkg-info"><div class="pkg-code mono">H12B-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 MPM-2600 SMS-35A MS-208</div></div><div class="pkg-price mono">3,184,100원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926588102"><div class="pkg-info"><div class="pkg-code mono">H12D-1</div><div class="pkg-name">모스 믹서 앰프 스피커 무선마이크 패키지 SA-1000 MS-208 SMS-35A 3개</div></div><div class="pkg-price mono">4,397,900원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926585998"><div class="pkg-info"><div class="pkg-code mono">H12A-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 MPM-2600 MS-212 H12A-1</div></div><div class="pkg-price mono">3,239,350원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926587917"><div class="pkg-info"><div class="pkg-code mono">H12C-1</div><div class="pkg-name">모스 믹서 앰프 스피커 무선마이크 시스템 패키지 SA-1000 MS-208 2개</div></div><div class="pkg-price mono">4,027,300원 ↗</div></a></div></div>
+<div class="pkg-group" id="pkg_church_30" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (6종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926586673"><div class="pkg-info"><div class="pkg-code mono">H34A-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 MPM-2600 MS-215 H34A-1</div></div><div class="pkg-price mono">3,674,550원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926587276"><div class="pkg-info"><div class="pkg-code mono">H34B-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 MPM-2600 MS-215 H34B-1</div></div><div class="pkg-price mono">3,655,000원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926588732"><div class="pkg-info"><div class="pkg-code mono">H34F-1</div><div class="pkg-name">모스 믹서 스피커 무선마이크 시스템 패키지 MXM-16 MS-215 2개</div></div><div class="pkg-price mono">4,428,500원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926589161"><div class="pkg-info"><div class="pkg-code mono">H34E-1</div><div class="pkg-name">모스 믹서 앰프 스피커 무선마이크 시스템 패키지 SA-2000 MS-215 H34E-1</div></div><div class="pkg-price mono">5,717,100원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926589790"><div class="pkg-info"><div class="pkg-code mono">H34C-1</div><div class="pkg-name">모스 믹서 앰프 스피커 무선마이크 시스템 패키지 SA-1000 MS-215 2개</div></div><div class="pkg-price mono">5,394,950원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926590442"><div class="pkg-info"><div class="pkg-code mono">H34D-1</div><div class="pkg-name">모스 믹서 앰프 스피커 무선마이크 시스템 패키지 SA-2000 MS-212 H34D-1</div></div><div class="pkg-price mono">6,928,350원 ↗</div></a></div></div>
+<div class="pkg-group" id="pkg_church_50" style="display:none; margin-top:12px;"><div class="card-kicker" style="margin-bottom:6px;">맞춤 패키지 바로가기 (6종 · 15% 할인가)</div><div class="pkg-list"><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926586838"><div class="pkg-info"><div class="pkg-code mono">H56A-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 MPM-2600 MS-215 H56A-1</div></div><div class="pkg-price mono">3,700,900원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926587794"><div class="pkg-info"><div class="pkg-code mono">H56B-1</div><div class="pkg-name">모스 앰프 스피커 무선마이크 시스템 패키지 MPM-2600 MS-215 H56B-1</div></div><div class="pkg-price mono">3,672,000원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926589565"><div class="pkg-info"><div class="pkg-code mono">H56D-1</div><div class="pkg-name">모스 믹서 앰프 스피커 무선마이크 시스템 패키지 SA-2000 MS-212 H56D-1</div></div><div class="pkg-price mono">6,935,150원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926589722"><div class="pkg-info"><div class="pkg-code mono">H56C-1</div><div class="pkg-name">모스 믹서 무선마이크 시스템 패키지 MXM-12 H56C-1</div></div><div class="pkg-price mono">2,909,550원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926590273"><div class="pkg-info"><div class="pkg-code mono">H56E-1</div><div class="pkg-name">모스 믹서 앰프 스피커 무선마이크 시스템 패키지 SA-2000 MS-212 H56E-1</div></div><div class="pkg-price mono">7,126,400원 ↗</div></a><a class="pkg-item" href="https://smartstore.naver.com/soundkoreamall/products/13926590540"><div class="pkg-info"><div class="pkg-code mono">H56F-1</div><div class="pkg-name">모스 믹서 앰프 스피커 무선마이크 시스템 패키지 SA-2000 MS-212 H56F-1</div></div><div class="pkg-price mono">7,104,300원 ↗</div></a></div></div></div>
+
+      <div class="cta-row">
+        <a class="btn-gold" href="https://smartstore.naver.com/soundkoreamall/category/4f1bd97e117d4cfa94c50810f023679d?cp=1" target="_blank" rel="noopener noreferrer">🛒 추천 패키지 보러가기 ↗</a>
+        <a class="btn-line" href="tel:15333886">📞 무료 상담 1533-3886</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: 스피커·앰프 쉬운 매칭 -->
+  <section class="tab-pane" id="tab-match">
+    <div class="card">
+      <div class="card-kicker">STEP 2 · 고장 없는 매칭</div>
+      <h2 class="card-title">스피커 · 앰프 쉬운 매칭</h2>
+      <p class="card-desc">스피커 출력과 개수만 넣으면 앰프가 몇 W짜리여야 안전하고 소리가 탄탄한지 바로 계산해 드려요.</p>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>스피커 1통 출력 (W)</label>
+          <input type="number" class="input-box mono" id="mWatt" value="200" step="10" oninput="calcMatch()">
+          <div class="chip-row" style="margin-top:8px;">
+            <button class="chip" onclick="setMatchWatt(100)">100W</button>
+            <button class="chip" onclick="setMatchWatt(200)">200W</button>
+            <button class="chip" onclick="setMatchWatt(300)">300W</button>
+            <button class="chip" onclick="setMatchWatt(500)">500W</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>연결할 스피커 총 개수 (통)</label>
+          <input type="number" class="input-box mono" id="mCount" value="2" min="1" max="32" oninput="calcMatch()">
+          <div class="chip-row" style="margin-top:8px;">
+            <button class="chip" onclick="setMatchCount(2)">2통</button>
+            <button class="chip" onclick="setMatchCount(4)">4통</button>
+            <button class="chip" onclick="setMatchCount(6)">6통</button>
+            <button class="chip" onclick="setMatchCount(8)">8통</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>스피커 종류 (모르면 보통 8Ω 선택)</label>
+        <div class="chip-row" id="matchTypeChips">
+          <button class="chip active" onclick="setMatchType('8')">일반 스피커 (8Ω)</button>
+          <button class="chip" onclick="setMatchType('4')">고출력 스피커 (4Ω)</button>
+          <button class="chip" onclick="setMatchType('100v')">천장·매장 방송용 (100V)</button>
+        </div>
+      </div>
+
+      <div class="result-box" id="matchResult"></div>
+      <div class="alert" id="matchAlert"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: 쉬운 딜레이 계산 -->
+  <section class="tab-pane" id="tab-delay">
+    <div class="card">
+      <div class="card-kicker">STEP 3 · 소리 울림 잡기</div>
+      <h2 class="card-title">쉬운 딜레이 계산기</h2>
+      <p class="card-desc">앞 스피커랑 뒤 스피커 소리가 겹쳐서 울릴 때, 두 스피커 사이 거리(m)만 재서 넣으세요.</p>
+
+      <div class="field">
+        <label>앞 스피커 ↔ 뒤 스피커 거리 (m)</label>
+        <input type="number" class="input-box mono" id="eDist" value="15" step="0.5" oninput="calcEasyDelay()">
+        <div class="chip-row" style="margin-top:8px;">
+          <button class="chip" onclick="setEasyDist(5)">5m</button>
+          <button class="chip" onclick="setEasyDist(10)">10m</button>
+          <button class="chip" onclick="setEasyDist(15)">15m</button>
+          <button class="chip" onclick="setEasyDist(20)">20m</button>
+          <button class="chip" onclick="setEasyDist(30)">30m</button>
+        </div>
+      </div>
+
+      <div class="result-box" id="easyDelayResult"></div>
+      <div class="alert ok" id="easyDelayTip"></div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="nav-btn active" id="nav-space" onclick="switchTab('space')">
+      <span style="font-size:18px;">🏢</span>
+      <span>공간 추천</span>
+    </button>
+    <button class="nav-btn" id="nav-match" onclick="switchTab('match')">
+      <span style="font-size:18px;">🔊</span>
+      <span>앰프 매칭</span>
+    </button>
+    <button class="nav-btn" id="nav-delay" onclick="switchTab('delay')">
+      <span style="font-size:18px;">⏱️</span>
+      <span>쉬운 딜레이</span>
+    </button>
+  </div>
+</nav>
+
+<script>
+const SPACE_DATA = {
+  cafe: {
+    '10': { title: '소형 매장 · 카페 실속 세트', spk: '벽부형 스피커 2통 (4~5인치)', amp: '미니 앰프 100~200W', mic: '필요 시 유선/무선 1대', desc: '잔잔한 배경음악이 매장 전체에 고르게 퍼지는 구성이에요.' },
+    '20': { title: '중소형 카페 · 매장 표준 세트', spk: '벽부형 스피커 4통 (5인치)', amp: '믹서 앰프 200~300W', mic: '안내방송용 마이크 1대', desc: '스피커 4통으로 사각지대 없이 볼륨을 낮춰도 선명해요.' },
+    '30': { title: '중형 매장 · 프랜차이즈 추천', spk: '벽부형/천장형 스피커 4~6통', amp: 'PA 믹서 앰프 300~400W', mic: '무선 마이크 1대', desc: '손님이 많아도 대화가 방해되지 않게 고르게 깔아줘요.' },
+    '40': { title: '대형 카페 · 브런치 매장 세트', spk: '스피커 6~8통 (5~6.5인치)', amp: '다채널 앰프 400~600W', mic: '무선 마이크 1~2대', desc: '테라스나 룸 구역별로 음량을 따로 조절하기 좋아요.' },
+    '50': { title: '복층 · 대형 상업공간 패키지', spk: '스피커 8통 이상 + 필요 시 서브우퍼', amp: '멀티존 앰프 600W 이상', mic: '무선 마이크 2대', desc: '층별·구역별 독립 볼륨 제어와 풍성한 저음을 내줘요.' }
+  },
+  church: {
+    '10': { title: '소형 개척교회 · 기도실 세트', spk: '10인치 메인 스피커 2통', amp: '파워드 믹서 400W', mic: '구즈넥(강대상) + 무선 1대', desc: '설교 말씀이 또렷하게 들리는 기본 강대상 구성이에요.' },
+    '20': { title: '소예배실 · 교육관 표준 세트', spk: '12인치 메인 스피커 2통', amp: '파워드 믹서/앰프 600~800W', mic: '강대상 + 무선 2대', desc: '찬양과 설교를 모두 안정적으로 소화하는 구성이에요.' },
+    '30': { title: '중소형 본당 추천 패키지', spk: '12인치 메인 2통 + 모니터 2통', amp: '디지털 믹서 + 파워앰프 1000W', mic: '강대상 + 무선 2~4대', desc: '찬양팀 모니터까지 챙겨 하울링 없이 깔끔해요.' },
+    '40': { title: '중형 성전 · 찬양대 구성', spk: '12~15인치 메인 2통 + 보조 2통', amp: '디지털 믹서 + 앰프 1500W+', mic: '무선 4대 + 합창 마이크', desc: '뒤쪽 좌석까지 딜레이 보정으로 말소리가 선명해요.' },
+    '50': { title: '대형 본당 · 멀티미디어 설계', spk: '라인어레이/대형 메인 + 서브우퍼', amp: '멀티 파워앰프 + 디지털 콘솔', mic: '다채널 무선 + 인이어', desc: '현장 잔향 측정 후 맞춤 설계를 권장하는 규모예요.' }
+  },
+  mart: {
+    '10': { title: '편의점 · 소형 마트 방송 세트', spk: '벽부 스피커 2~4통', amp: '방송용 앰프 120~200W', mic: '탁상용 안내 마이크 1대', desc: '행사 안내와 매장 음악을 깔끔하게 송출해요.' },
+    '20': { title: '동네 슈퍼 · 중형 마트 세트', spk: '혼/천장형 스피커 4~6통', amp: 'PA 믹서 앰프 240~360W', mic: '탁상 + 무선 마이크 1대', desc: '냉장고 소음 속에서도 안내 멘트가 잘 들려요.' },
+    '30': { title: '중형 식자재 마트 세트', spk: '스피커 6~8통 (100V 라인)', amp: '전관 방송 앰프 360~480W', mic: '무선 마이크 2대', desc: '매장 구석구석 타임세일 방송이 또렷하게 전달돼요.' },
+    '40': { title: '대형 마트 · 농수산 직판장', spk: '스피커 8~12통 (100V 라인)', amp: '전관 방송 앰프 600W', mic: '안내 + 이동식 무선 2대', desc: '긴 케이블 배선에도 출력 손실 없는 100V 방식 추천!' },
+    '50': { title: '대형 물류 · 초대형 마트', spk: '구역별 스피커 12통 이상', amp: '다구역 매트릭스 앰프 600W+', mic: '구역 선택 마이크 + 무선', desc: '청과·정육·계산대 등 구역별 방송 분리가 가능해요.' }
+  },
+  gym: {
+    '10': { title: '소형 PT샵 · 필라테스 세트', spk: '8~10인치 스피커 2통', amp: '블루투스/앰프 300~400W', mic: '헤드셋 무선 1대', desc: '강사님 목소리와 신나는 음악이 잘 어우러져요.' },
+    '20': { title: '중소형 헬스 · 요가 스튜디오', spk: '10~12인치 스피커 2~4통', amp: '파워앰프 600~800W', mic: '헤드셋 무선 1~2대', desc: '비트감 있는 음악과 코칭 음성이 또렷해요.' },
+    '30': { title: '에어로빅 · 줌바 댄스 추천', spk: '12인치 고출력 2~4통', amp: '파워앰프 1000W 이상', mic: '전용 헤드셋 무선 2대', desc: '강한 댄스 음악에도 찢어짐 없는 넉넉한 출력!' },
+    '40': { title: '대형 휘트니스 · GX룸 세트', spk: '12~15인치 4통 (+서브우퍼)', amp: '파워앰프 1500W 이상', mic: '듀얼 헤드셋 무선', desc: '가슴을 울리는 저음과 넓은 커버리지를 확보해요.' },
+    '50': { title: '대형 스포츠센터 · 체육관', spk: '15인치 대형 4~6통 + 서브우퍼', amp: '고출력 시스템 2000W+', mic: '다채널 무선 + 핸드마이크', desc: '실내 울림을 잡는 스피커 각도·딜레이 설계가 중요해요.' }
+  },
+  class: {
+    '10': { title: '소형 세미나실 · 학원 강의실', spk: '벽부 스피커 2통', amp: '소형 믹서 앰프 120~200W', mic: '무선 핀/핸드 1대', desc: '강사님 목 부담을 확 줄여주는 깔끔한 구성이에요.' },
+    '20': { title: '중형 강의실 · 회의실 세트', spk: '벽부 스피커 4통', amp: '믹서 앰프 240~300W', mic: '무선 마이크 2대', desc: '뒷자리 학생까지 강의 내용이 또렷하게 들려요.' },
+    '30': { title: '대형 학원 · 연수원 강당', spk: '10인치 메인 2통 + 보조 2통', amp: '파워앰프 500~600W', mic: '강단 + 무선 2~3대', desc: '빔프로젝터·영상 소리와 함께 쓰기 딱 좋아요.' },
+    '40': { title: '소강당 · 컨퍼런스룸 세트', spk: '12인치 메인 2통 + 보조 2통', amp: '디지털 믹서 + 800~1000W', mic: '회의용 + 무선 4대', desc: '하울링 억제 기능으로 발표 중 삐- 소리를 막아줘요.' },
+    '50': { title: '대강당 · 시청각실 패키지', spk: '대형 메인 + 딜레이 보조 스피커', amp: '프로 앰프 + 디지털 믹서', mic: '다채널 무선 시스템', desc: '앞뒤 시간차 보정으로 강당 전체 음성이 맑아져요.' }
+  }
+};
+
+let curSpace = 'cafe';
+let curSize = '10';
+let curMatchType = '8';
+
+function switchTab(t) {
+  ['space', 'match', 'delay'].forEach(id => {
+    document.getElementById('tab-' + id).classList.toggle('active', id === t);
+    document.getElementById('nav-' + id).classList.toggle('active', id === t);
+  });
+}
+
+function setSpace(sp) {
+  curSpace = sp;
+  const keys = ['cafe', 'church', 'mart', 'gym', 'class'];
+  document.querySelectorAll('#spaceChips .chip').forEach((el, i) => {
+    el.classList.toggle('active', keys[i] === sp);
+  });
+  renderSpace();
+}
+
+function setSize(sz) {
+  curSize = sz;
+  const keys = ['10', '20', '30', '40', '50'];
+  document.querySelectorAll('#sizeChips .chip').forEach((el, i) => {
+    el.classList.toggle('active', keys[i] === sz);
+  });
+  renderSpace();
+}
+
+function renderSpace() {
+  const d = SPACE_DATA[curSpace][curSize];
+  document.getElementById('spaceResult').innerHTML = `
+    <div class="card-kicker" style="margin-bottom:2px;">사운드코리아 추천 조합</div>
+    <div class="res-big" style="font-size:21px;">${d.title}</div>
+    <p class="res-sub">${d.desc}</p>
+    <div class="spec-list">
+      <div class="spec-item"><span>추천 스피커</span><strong>${d.spk}</strong></div>
+      <div class="spec-item"><span>추천 앰프</span><strong>${d.amp}</strong></div>
+      <div class="spec-item" style="grid-column:1 / -1;"><span>추천 마이크</span><strong>${d.mic}</strong></div>
+    </div>
+  `;
+  document.querySelectorAll('.pkg-group').forEach(el => el.style.display = 'none');
+  let targetId = `pkg_${curSpace}_${curSize}`;
+  if (!document.getElementById(targetId)) {
+    if (curSpace === 'cafe') targetId = 'pkg_cafe_40';
+    else if (curSpace === 'class') targetId = 'pkg_class_10';
+  }
+  const el = document.getElementById(targetId);
+  if (el) el.style.display = 'block';
+}
+
+function setMatchWatt(w) { document.getElementById('mWatt').value = w; calcMatch(); }
+function setMatchCount(c) { document.getElementById('mCount').value = c; calcMatch(); }
+function setMatchType(t) {
+  curMatchType = t;
+  const keys = ['8', '4', '100v'];
+  document.querySelectorAll('#matchTypeChips .chip').forEach((el, i) => {
+    el.classList.toggle('active', keys[i] === t);
+  });
+  calcMatch();
+}
+
+function calcMatch() {
+  const w = Math.max(10, parseFloat(document.getElementById('mWatt').value) || 0);
+  const cnt = Math.max(1, parseInt(document.getElementById('mCount').value, 10) || 1);
+  const totalW = w * cnt;
+  const al = document.getElementById('matchAlert');
+
+  if (curMatchType === '100v') {
+    const recAmp = Math.ceil((totalW * 1.25) / 10) * 10;
+    const grade = recAmp <= 240 ? '소형 240W급' : (recAmp <= 480 ? '중형 360~480W급' : '대형 600W 이상급');
+    document.getElementById('matchResult').innerHTML = `
+      <div class="card-kicker">필요한 방송용 앰프 용량 (100V)</div>
+      <div class="res-big mono">${recAmp.toLocaleString()}W 이상 앰프 사용</div>
+      <p class="res-sub">추천 등급: <b>${grade}</b> · 스피커 총 ${totalW.toLocaleString()}W에 여유 25% 포함</p>
+    `;
+    al.className = 'alert ok';
+    al.textContent = `✓ 100V 매칭은 스피커 합계(${totalW.toLocaleString()}W)보다 20~30% 큰 앰프 하나면 안전해요!`;
+    return;
+  }
+
+  const ohm = parseFloat(curMatchType);
+  const perCh = Math.ceil(cnt / 2);
+  const loadOhm = ohm / perCh;
+  const chSpkW = w * perCh;
+  const recChAmpMin = Math.round(chSpkW * 1.2);
+  const recChAmpBest = Math.round(chSpkW * 1.5);
+  const totalAmpNeed = recChAmpMin * 2;
+  const totalAmpBest = recChAmpBest * 2;
+
+  document.getElementById('matchResult').innerHTML = `
+    <div class="card-kicker">결론 · 이 정도 앰프를 쓰세요</div>
+    <div class="res-big mono">총 ${totalAmpNeed.toLocaleString()} ~ ${totalAmpBest.toLocaleString()}W급 앰프</div>
+    <p class="res-sub">2채널 앰프 기준 <b>채널당 ${recChAmpMin.toLocaleString()}~${recChAmpBest.toLocaleString()}W</b> (${loadOhm.toFixed(1)}Ω, 채널당 ${perCh}통 연결)</p>
+  `;
+
+  if (loadOhm < 2) {
+    al.className = 'alert danger';
+    al.textContent = `⚠️ 한 앰프(2채널)에 ${cnt}통을 다 묶으면 ${loadOhm.toFixed(1)}Ω이 되어 앰프가 과열·고장 날 수 있어요! 앰프를 2대로 나누거나 100V 방식을 쓰세요.`;
+  } else if (loadOhm < 4) {
+    al.className = 'alert warn';
+    al.textContent = `주의: 채널당 ${loadOhm.toFixed(1)}Ω 부하예요. 2Ω 지원 프로용 앰프를 쓰시거나, 앰프를 추가해 채널당 2통 이하로 나누는 게 안전해요.`;
+  } else {
+    al.className = 'alert ok';
+    al.textContent = `✓ 안전한 매칭이에요! 앰프 출력이 스피커보다 1.2~1.5배 넉넉해야 소리가 깔끔하고 고장이 안 나요.`;
+  }
+}
+
+function setEasyDist(d) { document.getElementById('eDist').value = d; calcEasyDelay(); }
+function calcEasyDelay() {
+  const d = Math.max(0, parseFloat(document.getElementById('eDist').value) || 0);
+  const phys = (d / 343.4) * 1000;
+  const rec = phys + 12;
+  document.getElementById('easyDelayResult').innerHTML = `
+    <div class="card-kicker">뒤쪽 스피커 딜레이 설정값</div>
+    <div class="res-big mono">${phys.toFixed(1)} ms <span style="font-size:15px; color:var(--gold);">(추천 ${rec.toFixed(1)} ms)</span></div>
+    <p class="res-sub">앞 스피커와 ${d}m 떨어져 있을 때 소리 도달 시간이에요.</p>
+  `;
+  document.getElementById('easyDelayTip').textContent =
+    `💡 믹서나 앰프의 Delay 메뉴에서 뒤쪽 스피커 채널에만 ${phys.toFixed(1)}~${rec.toFixed(1)} ms를 넣으면 소리가 한 번에 깔끔하게 들려요!`;
+}
+
+renderSpace();
+calcMatch();
+calcEasyDelay();
+</script>
+</body>
+</html>
